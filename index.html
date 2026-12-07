@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEHKA Garments Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#20283a}
+header{background:#17243b;color:white;padding:20px}
+header h1{margin:0;font-size:23px}
+header p{margin:6px 0 0;color:#cbd5e1}
+main{max-width:1100px;margin:25px auto;padding:15px}
+.panel{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 14px #17243b12}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #d7dce5;border-radius:8px;font-size:15px}
+button{background:#17243b;color:white;border:0;padding:13px 20px;border-radius:8px;cursor:pointer;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 12px #17243b10}
+.card h3{margin:0 0 10px;font-size:15px;color:#667085}
+.card p{margin:0;font-size:23px;font-weight:bold}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+nav button{background:#e5eaf2;color:#17243b}
+#message{color:#b42318;margin-top:12px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>MEHKA Garments</h1>
+<p>Complete Garments Management System</p>
+</header>
+<main>
+<section id="login" class="panel">
+<h2>Owner Login</h2>
+<p>Login to your private business dashboard.</p>
+<input id="email" type="email" placeholder="Owner Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loginUser()">Login</button>
+<div id="message"></div>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>Business Dashboard</h2>
+<p>Welcome to MEHKA Garments</p>
+<button onclick="logoutUser()">Logout</button>
+</div>
+<nav>
+<button>Dashboard</button>
+<button>Mens</button>
+<button>Ladies</button>
+<button>Kids / Baby</button>
+<button>Products</button>
+<button>Sales</button>
+<button>Customers</button>
+<button>Purchases</button>
+<button>Expenses</button>
+<button>Staff & Salary</button>
+<button>Reports</button>
+</nav>
+<div class="cards">
+<div class="card"><h3>Today's Sales</h3><p>PKR 0</p></div>
+<div class="card"><h3>Monthly Sales</h3><p>PKR 0</p></div>
+<div class="card"><h3>Monthly Profit</h3><p>PKR 0</p></div>
+<div class="card"><h3>Total Customers</h3><p>0</p></div>
+<div class="card"><h3>Total Products</h3><p>0</p></div>
+<div class="card"><h3>Pending Udhaar</h3><p>PKR 0</p></div>
+</div>
+<div class="panel">
+<h2>MEHKA Garments</h2>
+<p>Dashboard foundation ready. Business modules and live database figures will be connected in the next stages.</p>
+</div>
+</section>
+</main>
+<script>
+const SUPABASE_URL = "PASTE_PROJECT_URL_HERE";
+const SUPABASE_KEY = "PASTE_PUBLISHABLE_KEY_HERE";
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function loginUser(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("message");
+ if(!email||!password){msg.textContent="Email aur password enter karein.";return;}
+ msg.textContent="Logging in...";
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+ showDashboard();
+}
+function showDashboard(){
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+}
+async function logoutUser(){
+ await db.auth.signOut();
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("login").classList.remove("hidden");
+}
+db.auth.getSession().then(({data})=>{
+ if(data.session) showDashboard();
+});
+</script>
+</body>
+</html>
