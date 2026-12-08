@@ -47,17 +47,17 @@ nav button{background:#e5eaf2;color:#17243b}
 <button onclick="logoutUser()">Logout</button>
 </div>
 <nav>
-<button>Dashboard</button>
-<button>Mens</button>
-<button>Ladies</button>
-<button>Kids / Baby</button>
-<button>Products</button>
-<button>Sales</button>
-<button>Customers</button>
-<button>Purchases</button>
-<button>Expenses</button>
-<button>Staff & Salary</button>
-<button>Reports</button>
+  <button onclick="showModule('dashboard')">Dashboard</button>
+  <button onclick="showModule('mens')">Mens</button>
+  <button onclick="showModule('ladies')">Ladies</button>
+  <button onclick="showModule('kids')">Kids / Baby</button>
+  <button onclick="showModule('products')">Products</button>
+  <button onclick="showModule('sales')">Sales</button>
+  <button onclick="showModule('customers')">Customers</button>
+  <button onclick="showModule('purchases')">Purchases</button>
+  <button onclick="showModule('expenses')">Expenses</button>
+  <button onclick="showModule('staff')">Staff & Salary</button>
+  <button onclick="showModule('reports')">Reports</button>
 </nav>
 <div class="cards">
   <div class="card"><h3>Today's Sales</h3><p id="todaySales">Loading...</p></div>
