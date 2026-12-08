@@ -89,10 +89,19 @@ async function loginUser(){
  showDashboard();
 }
 function showDashboard(){
+ function showModule(moduleName) {
+  if (moduleName === "dashboard") {
+    document.getElementById("dashboard").classList.remove("hidden");
+    return;
+  }
+
+  alert(moduleName.toUpperCase() + " module abhi development mein hai.");
+}
  document.getElementById("login").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
 }
 async function logoutUser(){
+
  await db.auth.signOut();
  document.getElementById("dashboard").classList.add("hidden");
  document.getElementById("login").classList.remove("hidden");
