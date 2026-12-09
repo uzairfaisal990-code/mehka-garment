@@ -147,6 +147,16 @@ function showDashboard(){
  document.getElementById("login").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
 }function showModule(moduleName) {
+  document.querySelectorAll(".module").forEach(function(module) {
+    module.classList.add("hidden");
+  });
+
+  const selectedModule = document.getElementById(moduleName + "Module");
+
+  if (selectedModule) {
+    selectedModule.classList.remove("hidden");
+  }
+}function showModule(moduleName) {
   if (moduleName === "dashboard") {
     document.getElementById("dashboard").classList.remove("hidden");
     return;
