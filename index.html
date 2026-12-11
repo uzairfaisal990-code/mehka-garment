@@ -819,7 +819,7 @@ async function loadKidsProducts() {
   try {
     const { data, error } = await db.from("products")
       .select("*")
-      .eq("department", "Kids")
+      .eq("department", "Kids/Baby")
       .order("created_at", { ascending: false });
 
     if (error) throw error;
@@ -885,7 +885,7 @@ document.getElementById("kidsProductForm").addEventListener("submit", async func
       owner_id: userData.user.id,
       name: document.getElementById("kName").value.trim(),
       sku: document.getElementById("kSku").value.trim() || null,
-      department: "Kids",
+     department: "Kids/Baby",
       category: document.getElementById("kCategory").value.trim() || null,
       brand: document.getElementById("kBrand").value.trim() || null,
       age_min: document.getElementById("kAgeMin").value === "" ? null : Number(document.getElementById("kAgeMin").value),
