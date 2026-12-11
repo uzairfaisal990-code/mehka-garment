@@ -461,6 +461,16 @@ function showDashboard() {
 
 /* MODULE NAVIGATION */
 async function showModule(moduleName) {
+
+  if (moduleName === "dashboard") {
+    document.querySelectorAll("#dashboard .module").forEach(function(module) {
+      module.classList.add("hidden");
+    });
+
+    document.getElementById("dashboardModule").classList.remove("hidden");
+    return;
+  }
+
   const selectedModule = document.getElementById(moduleName + "Module");
 
   if (!selectedModule) {
