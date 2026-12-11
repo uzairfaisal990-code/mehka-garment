@@ -195,8 +195,93 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 
 <!-- OTHER MODULE PLACEHOLDERS -->
 <section id="ladiesModule" class="module hidden">
+
 <h2>Ladies Department</h2>
-<p>Module pending development.</p>
+
+<div class="mens-panel">
+<h3>Add New Ladies Product</h3>
+
+<form id="ladiesProductForm">
+
+<label>Product Name *</label>
+<input id="lName" required placeholder="Product name">
+
+<label>SKU / Code</label>
+<input id="lSku" placeholder="Product code">
+
+<label>Category</label>
+<input id="lCategory" placeholder="Kurti, Top, Dress, etc.">
+
+<label>Brand</label>
+<input id="lBrand" placeholder="Brand name">
+
+<label>Age Range</label>
+<div class="mens-fields">
+<input id="lAgeMin" type="number" min="0" placeholder="Age from">
+<input id="lAgeMax" type="number" min="0" placeholder="Age to">
+</div>
+
+<label>Size</label>
+<input id="lSize" placeholder="XS, S, M, L, XL...">
+
+<label>Colour</label>
+<input id="lColor" placeholder="Black, Pink, White...">
+
+<label>Design</label>
+<input id="lDesign" placeholder="Design details">
+
+<div class="mens-fields">
+<div>
+<label>Cost Price (PKR) *</label>
+<input id="lCost" type="number" min="0" step="0.01" required>
+</div>
+<div>
+<label>Sale Price (PKR) *</label>
+<input id="lSale" type="number" min="0" step="0.01" required>
+</div>
+</div>
+
+<div class="mens-fields">
+<div>
+<label>Opening Stock *</label>
+<input id="lStock" type="number" min="0" step="1" required>
+</div>
+<div>
+<label>Minimum Stock</label>
+<input id="lMinStock" type="number" min="0" value="2">
+</div>
+</div>
+
+<button type="submit" id="ladiesSaveBtn">Save Ladies Product</button>
+</form>
+
+<p id="ladiesMessage"></p>
+</div>
+
+<div class="mens-panel">
+<h3>Ladies Inventory</h3>
+<input id="ladiesSearch" placeholder="Search Ladies products..." oninput="filterLadiesProducts()">
+<button type="button" onclick="loadLadiesProducts()">Refresh Products</button>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Category</th>
+<th>Size / Colour</th>
+<th>Cost</th>
+<th>Sale</th>
+<th>Stock</th>
+</tr>
+</thead>
+<tbody id="ladiesProductList">
+<tr><td colspan="6">Open Ladies to load products.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
 </section>
 
 <section id="kidsModule" class="module hidden">
@@ -515,6 +600,122 @@ db.auth.onAuthStateChange(function(event, session) {
   if (event === "SIGNED_OUT" || (!session && event === "TOKEN_REFRESHED")) {
     document.getElementById("dashboard").classList.add("hidden");
     document.getElementById("login").classList.remove("hidden");
+  }
+});
+ let ladiesProductsCache = [];
+
+async function loadLadiesProducts() {
+  const list = document.getElementById("ladiesProductList");
+  list.innerHTML = '<tr><td colspan="6">Loading products...</td></tr>';
+
+  try {
+    const { data, error } = await db.from("products")
+      .select("*")
+      .eq("department", "Ladies")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    ladiesProductsCache = data || [];
+    renderLadiesProducts(ladiesProductsCache);
+
+  } catch (error) {
+    list.innerHTML = '<tr><td colspan="6">Error: ' + mensEscape(error.message) + '</td></tr>';
+  }
+}
+
+function renderLadiesProducts(products) {
+  const list = document.getElementById("ladiesProductList");
+
+  if (!products.length) {
+    list.innerHTML = '<tr><td colspan="6">No Ladies products added yet.</td></tr>';
+    return;
+  }
+
+  list.innerHTML = products.map(function(p) {
+    return `<tr>
+      <td>${mensEscape(p.name)}</td>
+      <td>${mensEscape(p.category)}</td>
+      <td>${mensEscape(p.size)} / ${mensEscape(p.color)}</td>
+      <td>PKR ${Number(p.cost_price).toLocaleString()}</td>
+      <td>PKR ${Number(p.sale_price).toLocaleString()}</td>
+      <td>${Number(p.stock_qty)}</td>
+    </tr>`;
+  }).join("");
+}
+
+function filterLadiesProducts() {
+  const term = document.getElementById("ladiesSearch").value.toLowerCase().trim();
+
+  const filtered = ladiesProductsCache.filter(function(p) {
+    return [p.name, p.sku, p.category, p.brand, p.size, p.color]
+      .some(function(value) {
+        return String(value || "").toLowerCase().includes(term);
+      });
+  });
+
+  renderLadiesProducts(filtered);
+}
+
+document.getElementById("ladiesProductForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const msg = document.getElementById("ladiesMessage");
+  const btn = document.getElementById("ladiesSaveBtn");
+
+  btn.disabled = true;
+  msg.style.color = "#b42318";
+  msg.textContent = "Saving product...";
+
+  try {
+    const { data: userData, error: userError } = await db.auth.getUser();
+
+    if (userError) throw userError;
+    if (!userData.user) throw new Error("Please login again.");
+
+    const product = {
+      owner_id: userData.user.id,
+      name: document.getElementById("lName").value.trim(),
+      sku: document.getElementById("lSku").value.trim() || null,
+      department: "Ladies",
+      category: document.getElementById("lCategory").value.trim() || null,
+      brand: document.getElementById("lBrand").value.trim() || null,
+      age_min: document.getElementById("lAgeMin").value === "" ? null : Number(document.getElementById("lAgeMin").value),
+      age_max: document.getElementById("lAgeMax").value === "" ? null : Number(document.getElementById("lAgeMax").value),
+      size: document.getElementById("lSize").value.trim() || null,
+      color: document.getElementById("lColor").value.trim() || null,
+      design: document.getElementById("lDesign").value.trim() || null,
+      cost_price: Number(document.getElementById("lCost").value),
+      sale_price: Number(document.getElementById("lSale").value),
+      stock_qty: Number(document.getElementById("lStock").value),
+      min_stock: Number(document.getElementById("lMinStock").value || 0),
+      active: true
+    };
+
+    if (product.age_min !== null && product.age_max !== null && product.age_max < product.age_min)
+      throw new Error("Age range is incorrect.");
+
+    if (product.cost_price < 0 || product.sale_price < 0 || product.stock_qty < 0 || product.min_stock < 0)
+      throw new Error("Prices and stock cannot be negative.");
+
+    const { error } = await db.from("products").insert(product);
+
+    if (error) throw error;
+
+    msg.style.color = "green";
+    msg.textContent = "Ladies product saved successfully!";
+
+    this.reset();
+    document.getElementById("lMinStock").value = 2;
+
+    await loadLadiesProducts();
+
+  } catch (error) {
+    msg.style.color = "#b42318";
+    msg.textContent = "Error: " + error.message;
+
+  } finally {
+    btn.disabled = false;
   }
 });
 </script>
