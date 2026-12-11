@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MEHKA Garments Management</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#20283a}
@@ -13,192 +15,338 @@ header h1{margin:0;font-size:23px}
 header p{margin:6px 0 0;color:#cbd5e1}
 main{max-width:1100px;margin:25px auto;padding:15px}
 .panel{background:white;padding:22px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 14px #17243b12}
-input{width:100%;padding:13px;margin:8px 0;border:1px solid #d7dce5;border-radius:8px;font-size:15px}
-button{background:#17243b;color:white;border:0;padding:13px 20px;border-radius:8px;cursor:pointer;font-size:15px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-.card{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 12px #17243b10}
-.card h3{margin:0 0 10px;font-size:15px;color:#667085}
-.card p{margin:0;font-size:23px;font-weight:bold}
-nav{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+input{width:100%;padding:12px;margin:7px 0;border:1px solid #d7dce5;border-radius:8px;font-size:15px}
+button{background:#17243b;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;font-size:14px}
+button:disabled{opacity:.6;cursor:not-allowed}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
 nav button{background:#e5eaf2;color:#17243b}
-#message{color:#b42318;margin-top:12px}
-.hidden{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 3px 12px #17243b10}
+.card h3{margin:0 0 10px;font-size:14px;color:#667085}
+.card p{margin:0;font-size:22px;font-weight:bold}
+.hidden{display:none!important}
+#message,.mens-message{color:#b42318;margin-top:12px}
+.mens-panel{background:white;padding:18px;margin:15px 0;border-radius:10px;box-shadow:0 2px 10px #00000012}
+.mens-panel label{display:block;margin-top:12px;font-weight:bold}
+.mens-panel input{width:100%;padding:11px;margin-top:5px;border:1px solid #ccc;border-radius:6px}
+.mens-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mens-panel button{margin-top:15px}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowrap}
+.table-wrap{overflow-x:auto}
+@media(max-width:600px){
+ main{padding:10px}
+ .mens-fields{grid-template-columns:1fr}
+ .panel{padding:15px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>MEHKA Garments</h1>
 <p>Complete Garments Management System</p>
 </header>
+
 <main>
+
+<!-- OWNER LOGIN -->
 <section id="login" class="panel">
 <h2>Owner Login</h2>
 <p>Login to your private business dashboard.</p>
 <input id="email" type="email" placeholder="Owner Email">
 <input id="password" type="password" placeholder="Password">
-<button onclick="loginUser()">Login</button>
+<button id="loginBtn" onclick="loginUser()">Login</button>
 <div id="message"></div>
 </section>
 
+<!-- MAIN APPLICATION -->
 <section id="dashboard" class="hidden">
+
 <div class="panel">
-<h2>Business Dashboard</h2>
-<p>Welcome to MEHKA Garments</p>
+<h2>MEHKA Garments Dashboard</h2>
+<p>Welcome to your business management system.</p>
 <button onclick="logoutUser()">Logout</button>
 </div>
+
+<!-- NAVIGATION -->
 <nav>
-  <div id="moduleArea">
+<button onclick="showModule('dashboard')">Dashboard</button>
+<button onclick="showModule('mens')">Mens</button>
+<button onclick="showModule('ladies')">Ladies</button>
+<button onclick="showModule('kids')">Kids / Baby</button>
+<button onclick="showModule('products')">Products</button>
+<button onclick="showModule('sales')">Sales</button>
+<button onclick="showModule('customers')">Customers</button>
+<button onclick="showModule('purchases')">Purchases</button>
+<button onclick="showModule('expenses')">Expenses</button>
+<button onclick="showModule('staff')">Staff & Salary</button>
+<button onclick="showModule('reports')">Reports</button>
+</nav>
 
-  <section id="dashboardModule" class="module">
-    <h2>MEHKA Garments Dashboard</h2>
-  </section>
-
-  <section id="mensModule" class="module hidden">
-  <h2>Mens Department</h2>
-
-  <div class="mens-panel">
-    <h3>Add New Mens Product</h3>
-
-    <form id="mensProductForm">
-      <label>Product Name *</label>
-      <input id="mName" required placeholder="Product name">
-
-      <label>SKU / Code</label>
-      <input id="mSku" placeholder="Product code">
-
-      <label>Category</label>
-      <input id="mCategory" placeholder="Shirt, T-Shirt, Pants...">
-
-      <label>Brand</label>
-      <input id="mBrand" placeholder="Brand name">
-
-      <label>Age Range</label>
-      <div class="mens-fields">
-        <input id="mAgeMin" type="number" min="0" placeholder="Age from">
-        <input id="mAgeMax" type="number" min="0" placeholder="Age to">
-      </div>
-
-      <label>Size</label>
-      <input id="mSize" placeholder="S, M, L, XL, 29, 30...">
-
-      <label>Colour</label>
-      <input id="mColor" placeholder="Black, White...">
-
-      <label>Design</label>
-      <input id="mDesign" placeholder="Design details">
-
-      <div class="mens-fields">
-        <div>
-          <label>Cost Price (PKR) *</label>
-          <input id="mCost" type="number" min="0" step="0.01" required>
-        </div>
-        <div>
-          <label>Sale Price (PKR) *</label>
-          <input id="mSale" type="number" min="0" step="0.01" required>
-        </div>
-      </div>
-
-      <div class="mens-fields">
-        <div>
-          <label>Opening Stock *</label>
-          <input id="mStock" type="number" min="0" step="1" required>
-        </div>
-        <div>
-          <label>Minimum Stock</label>
-          <input id="mMinStock" type="number" min="0" value="2">
-        </div>
-      </div>
-
-      <button type="submit" id="mensSaveBtn">Save Product</button>
-    </form>
-
-    <p id="mensMessage"></p>
-  </div>
-
-  <div class="mens-panel">
-    <h3>Mens Inventory</h3>
-    <input id="mensSearch" placeholder="Search products..." oninput="filterMensProducts()">
-    <button type="button" onclick="loadMensProducts()">Refresh Products</button>
-
-    <div style="overflow-x:auto">
-      <table style="width:100%;border-collapse:collapse;margin-top:15px">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Category</th>
-            <th>Size / Colour</th>
-            <th>Cost</th>
-            <th>Sale</th>
-            <th>Stock</th>
-          </tr>
-        </thead>
-        <tbody id="mensProductList">
-          <tr><td colspan="6">Loading products...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+<!-- DASHBOARD MODULE -->
+<section id="dashboardModule" class="module">
+<div class="cards">
+<div class="card"><h3>Today's Sales</h3><p id="todaySales">PKR 0</p></div>
+<div class="card"><h3>Monthly Sales</h3><p id="monthlySales">PKR 0</p></div>
+<div class="card"><h3>Monthly Profit</h3><p id="monthlyProfit">PKR 0</p></div>
+<div class="card"><h3>Total Customers</h3><p id="totalCustomers">0</p></div>
+<div class="card"><h3>Total Products</h3><p id="totalProducts">0</p></div>
+<div class="card"><h3>Pending Udhaar</h3><p id="pendingUdhaar">PKR 0</p></div>
+</div>
+<div class="panel">
+<h3>Business Overview</h3>
+<p>MEHKA Garments management system.</p>
+</div>
 </section>
 
-<style>
-.mens-panel {
-  background:#fff;
-  padding:18px;
-  margin:15px 0;
-  border-radius:10px;
-  box-shadow:0 2px 10px #00000012;
-}
-.mens-panel label {
-  display:block;
-  margin-top:12px;
-  font-weight:bold;
-}
-.mens-panel input {
-  width:100%;
-  padding:11px;
-  margin-top:5px;
-  border:1px solid #ccc;
-  border-radius:6px;
-}
-.mens-fields {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-}
-.mens-panel button {
-  margin-top:15px;
-  padding:12px 18px;
-  background:#17243b;
-  color:white;
-  border:0;
-  border-radius:6px;
-  cursor:pointer;
-}
-#mensProductList th,
-#mensProductList td {
-  padding:10px;
-  border-bottom:1px solid #ddd;
-  text-align:left;
-  white-space:nowrap;
-}
-@media(max-width:600px) {
-  .mens-fields {grid-template-columns:1fr}
-}
-</style>
+<!-- MENS MODULE -->
+<section id="mensModule" class="module hidden">
+
+<h2>Mens Department</h2>
+
+<div class="mens-panel">
+<h3>Add New Mens Product</h3>
+
+<form id="mensProductForm">
+
+<label>Product Name *</label>
+<input id="mName" required placeholder="Product name">
+
+<label>SKU / Code</label>
+<input id="mSku" placeholder="Product code">
+
+<label>Category</label>
+<input id="mCategory" placeholder="Shirt, T-Shirt, Pants...">
+
+<label>Brand</label>
+<input id="mBrand" placeholder="Brand name">
+
+<label>Age Range</label>
+<div class="mens-fields">
+<input id="mAgeMin" type="number" min="0" placeholder="Age from">
+<input id="mAgeMax" type="number" min="0" placeholder="Age to">
+</div>
+
+<label>Size</label>
+<input id="mSize" placeholder="S, M, L, XL, 29, 30...">
+
+<label>Colour</label>
+<input id="mColor" placeholder="Black, White...">
+
+<label>Design</label>
+<input id="mDesign" placeholder="Design details">
+
+<div class="mens-fields">
+<div>
+<label>Cost Price (PKR) *</label>
+<input id="mCost" type="number" min="0" step="0.01" required>
+</div>
+<div>
+<label>Sale Price (PKR) *</label>
+<input id="mSale" type="number" min="0" step="0.01" required>
+</div>
+</div>
+
+<div class="mens-fields">
+<div>
+<label>Opening Stock *</label>
+<input id="mStock" type="number" min="0" step="1" required>
+</div>
+<div>
+<label>Minimum Stock</label>
+<input id="mMinStock" type="number" min="0" value="2">
+</div>
+</div>
+
+<button type="submit" id="mensSaveBtn">Save Product</button>
+</form>
+
+<p id="mensMessage" class="mens-message"></p>
+</div>
+
+<div class="mens-panel">
+<h3>Mens Inventory</h3>
+
+<input id="mensSearch" placeholder="Search products..." oninput="filterMensProducts()">
+
+<button type="button" onclick="loadMensProducts()">Refresh Products</button>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Category</th>
+<th>Size / Colour</th>
+<th>Cost</th>
+<th>Sale</th>
+<th>Stock</th>
+</tr>
+</thead>
+<tbody id="mensProductList">
+<tr><td colspan="6">Open Mens to load products.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- OTHER MODULE PLACEHOLDERS -->
+<section id="ladiesModule" class="module hidden">
+<h2>Ladies Department</h2>
+<p>Module pending development.</p>
+</section>
+
+<section id="kidsModule" class="module hidden">
+<h2>Kids / Baby Department</h2>
+<p>Module pending development.</p>
+</section>
+
+<section id="productsModule" class="module hidden">
+<h2>Products & Inventory</h2>
+<p>Module pending development.</p>
+</section>
+
+<section id="salesModule" class="module hidden">
+<h2>Sales & Invoices</h2>
+<p>Module pending development.</p>
+</section>
+
+<section id="customersModule" class="module hidden">
+<h2>Customers & Udhaar</h2>
+<p>Module pending development.</p>
+</section>
+
+<section id="purchasesModule" class="module hidden">
+<h2>Purchases & Suppliers</h2>
+<p>Module pending development.</p>
+</section>
+
+<section id="expensesModule" class="module hidden">
+<h2>Expenses & Cash</h2>
+<p>Module pending development.</p>
+</section>
+
+<section id="staffModule" class="module hidden">
+<h2>Staff, Attendance & Salary</h2>
+<p>Module pending development.</p>
+</section>
+
+<section id="reportsModule" class="module hidden">
+<h2>Business Reports</h2>
+<p>Module pending development.</p>
+</section>
+
+</section>
+</main>
 
 <script>
-let mensProductsCache = [];
+"use strict";
 
-function mensEscape(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  })[c]);
+/* SUPABASE CONNECTION */
+const SUPABASE_URL = "https://mxxjldlwyryyzovvsasz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_KIW5HfZx1hc_bBXKl2J1Kw_W-7SFLaJ";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+/* LOGIN */
+async function loginUser() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("message");
+  const btn = document.getElementById("loginBtn");
+
+  if (!email || !password) {
+    msg.textContent = "Email aur password enter karein.";
+    return;
+  }
+
+  btn.disabled = true;
+  msg.textContent = "Logging in...";
+
+  try {
+    const {error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    showDashboard();
+  } catch(error) {
+    msg.textContent = error.message;
+  } finally {
+    btn.disabled = false;
+  }
 }
+
+/* SHOW DASHBOARD */
+function showDashboard() {
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  showModule("dashboard");
+}
+
+/* MODULE NAVIGATION */
+async function showModule(moduleName) {
+  const selectedModule = document.getElementById(moduleName + "Module");
+
+  if (!selectedModule) {
+    alert("Module not found: " + moduleName);
+    return;
+  }
+
+  document.querySelectorAll("#dashboard .module").forEach(function(module) {
+    module.classList.add("hidden");
+  });
+
+  selectedModule.classList.remove("hidden");
+
+  if (moduleName === "mens") {
+    await loadMensProducts();
+  }
+}
+
+/* LOGOUT */
+async function logoutUser() {
+  const {error} = await db.auth.signOut();
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("password").value = "";
+  document.getElementById("message").textContent = "";
+}
+
+/* SAFE TEXT DISPLAY */
+function mensEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(c) {
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    }[c];
+  });
+}
+
+/* LOAD MENS PRODUCTS */
+let mensProductsCache = [];
 
 async function loadMensProducts() {
   const list = document.getElementById("mensProductList");
-  list.innerHTML = '<tr><td colspan="6">Loading...</td></tr>';
+
+  list.innerHTML = '<tr><td colspan="6">Loading products...</td></tr>';
 
   try {
     const {data, error} = await db
@@ -211,6 +359,7 @@ async function loadMensProducts() {
 
     mensProductsCache = data || [];
     renderMensProducts(mensProductsCache);
+
   } catch(error) {
     list.innerHTML =
       '<tr><td colspan="6">Error: ' +
@@ -218,6 +367,7 @@ async function loadMensProducts() {
   }
 }
 
+/* DISPLAY PRODUCTS */
 function renderMensProducts(products) {
   const list = document.getElementById("mensProductList");
 
@@ -227,32 +377,45 @@ function renderMensProducts(products) {
     return;
   }
 
-  list.innerHTML = products.map(p => `
-    <tr>
-      <td>${mensEscape(p.name)}</td>
-      <td>${mensEscape(p.category)}</td>
-      <td>${mensEscape(p.size)} / ${mensEscape(p.color)}</td>
-      <td>PKR ${Number(p.cost_price).toLocaleString()}</td>
-      <td>PKR ${Number(p.sale_price).toLocaleString()}</td>
-      <td>${Number(p.stock_qty)}</td>
-    </tr>
-  `).join("");
+  list.innerHTML = products.map(function(p) {
+    return `
+      <tr>
+        <td>${mensEscape(p.name)}</td>
+        <td>${mensEscape(p.category)}</td>
+        <td>${mensEscape(p.size)} / ${mensEscape(p.color)}</td>
+        <td>PKR ${Number(p.cost_price).toLocaleString()}</td>
+        <td>PKR ${Number(p.sale_price).toLocaleString()}</td>
+        <td>${Number(p.stock_qty)}</td>
+      </tr>
+    `;
+  }).join("");
 }
 
+/* SEARCH PRODUCTS */
 function filterMensProducts() {
   const term = document.getElementById("mensSearch")
     .value.toLowerCase().trim();
 
-  const filtered = mensProductsCache.filter(p =>
-    [p.name,p.sku,p.category,p.brand,p.size,p.color]
-      .some(v => String(v || "").toLowerCase().includes(term))
-  );
+  const filtered = mensProductsCache.filter(function(p) {
+    return [
+      p.name,
+      p.sku,
+      p.category,
+      p.brand,
+      p.size,
+      p.color
+    ].some(function(value) {
+      return String(value || "").toLowerCase().includes(term);
+    });
+  });
 
   renderMensProducts(filtered);
 }
 
+/* SAVE MENS PRODUCT */
 document.getElementById("mensProductForm")
 .addEventListener("submit", async function(event) {
+
   event.preventDefault();
 
   const msg = document.getElementById("mensMessage");
@@ -262,174 +425,99 @@ document.getElementById("mensProductForm")
   msg.textContent = "Saving product...";
 
   try {
-    const {data:userData,error:userError} =
-      await db.auth.getUser();
+    const {data:userData, error:userError} = await db.auth.getUser();
 
     if (userError) throw userError;
-    if (!userData.user) throw new Error("Please login again.");
+
+    if (!userData.user) {
+      throw new Error("Please login again.");
+    }
 
     const product = {
-      owner_id:userData.user.id,
-      name:document.getElementById("mName").value.trim(),
-      sku:document.getElementById("mSku").value.trim() || null,
-      department:"Mens",
-      category:document.getElementById("mCategory").value.trim() || null,
-      brand:document.getElementById("mBrand").value.trim() || null,
-      age_min:document.getElementById("mAgeMin").value === ""
+      owner_id: userData.user.id,
+      name: document.getElementById("mName").value.trim(),
+      sku: document.getElementById("mSku").value.trim() || null,
+      department: "Mens",
+      category: document.getElementById("mCategory").value.trim() || null,
+      brand: document.getElementById("mBrand").value.trim() || null,
+
+      age_min: document.getElementById("mAgeMin").value === ""
         ? null : Number(document.getElementById("mAgeMin").value),
-      age_max:document.getElementById("mAgeMax").value === ""
+
+      age_max: document.getElementById("mAgeMax").value === ""
         ? null : Number(document.getElementById("mAgeMax").value),
-      size:document.getElementById("mSize").value.trim() || null,
-      color:document.getElementById("mColor").value.trim() || null,
-      design:document.getElementById("mDesign").value.trim() || null,
-      cost_price:Number(document.getElementById("mCost").value),
-      sale_price:Number(document.getElementById("mSale").value),
-      stock_qty:Number(document.getElementById("mStock").value),
-      min_stock:Number(document.getElementById("mMinStock").value || 0),
-      active:true
+
+      size: document.getElementById("mSize").value.trim() || null,
+      color: document.getElementById("mColor").value.trim() || null,
+      design: document.getElementById("mDesign").value.trim() || null,
+
+      cost_price: Number(document.getElementById("mCost").value),
+      sale_price: Number(document.getElementById("mSale").value),
+      stock_qty: Number(document.getElementById("mStock").value),
+      min_stock: Number(document.getElementById("mMinStock").value || 0),
+      active: true
     };
 
-    if (product.age_min !== null && product.age_max !== null &&
-        product.age_max < product.age_min) {
+    if (
+      product.age_min !== null &&
+      product.age_max !== null &&
+      product.age_max < product.age_min
+    ) {
       throw new Error("Age range is incorrect.");
     }
 
-    if (product.sale_price < 0 || product.cost_price < 0 ||
-        product.stock_qty < 0) {
+    if (
+      product.cost_price < 0 ||
+      product.sale_price < 0 ||
+      product.stock_qty < 0 ||
+      product.min_stock < 0
+    ) {
       throw new Error("Prices and stock cannot be negative.");
     }
 
-    const {error} = await db.from("products").insert(product);
+    const {error} = await db
+      .from("products")
+      .insert(product);
+
     if (error) throw error;
 
+    msg.style.color = "green";
     msg.textContent = "Product saved successfully!";
+
     this.reset();
     document.getElementById("mMinStock").value = 2;
+
     await loadMensProducts();
 
   } catch(error) {
+    msg.style.color = "#b42318";
     msg.textContent = "Error: " + error.message;
+
   } finally {
     btn.disabled = false;
   }
 });
 
-</script>
-
-  <section id="ladiesModule" class="module hidden">
-    <h2>Ladies Department</h2>
-  </section>
-
-  <section id="kidsModule" class="module hidden">
-    <h2>Kids / Baby Department</h2>
-  </section>
-
-  <section id="productsModule" class="module hidden">
-    <h2>Products & Inventory</h2>
-  </section>
-
-  <section id="salesModule" class="module hidden">
-    <h2>Sales & Invoices</h2>
-  </section>
-
-  <section id="customersModule" class="module hidden">
-    <h2>Customers & Udhaar</h2>
-  </section>
-
-  <section id="purchasesModule" class="module hidden">
-    <h2>Purchases & Suppliers</h2>
-  </section>
-
-  <section id="expensesModule" class="module hidden">
-    <h2>Expenses & Cash</h2>
-  </section>
-
-  <section id="staffModule" class="module hidden">
-    <h2>Staff, Attendance & Salary</h2>
-  </section>
-
-  <section id="reportsModule" class="module hidden">
-    <h2>Business Reports</h2>
-  </section>
-
-</div>
-  <button onclick="showModule('dashboard')">Dashboard</button>
-  <button onclick="showModule('mens')">Mens</button>
-  <button onclick="showModule('ladies')">Ladies</button>
-  <button onclick="showModule('kids')">Kids / Baby</button>
-  <button onclick="showModule('products')">Products</button>
-  <button onclick="showModule('sales')">Sales</button>
-  <button onclick="showModule('customers')">Customers</button>
-  <button onclick="showModule('purchases')">Purchases</button>
-  <button onclick="showModule('expenses')">Expenses</button>
-  <button onclick="showModule('staff')">Staff & Salary</button>
-  <button onclick="showModule('reports')">Reports</button>
-</nav>
-<div class="cards">
-  <div class="card"><h3>Today's Sales</h3><p id="todaySales">Loading...</p></div>
-  <div class="card"><h3>Monthly Sales</h3><p id="monthlySales">Loading...</p></div>
-  <div class="card"><h3>Monthly Profit</h3><p id="monthlyProfit">Loading...</p></div>
-  <div class="card"><h3>Total Customers</h3><p id="totalCustomers">Loading...</p></div>
-  <div class="card"><h3>Total Products</h3><p id="totalProducts">Loading...</p></div>
-  <div class="card"><h3>Pending Udhaar</h3><p id="pendingUdhaar">Loading...</p></div>
-</div>
-<div class="panel">
-<h2>MEHKA Garments</h2>
-<p>Dashboard foundation ready. Business modules and live database figures will be connected in the next stages.</p>
-</div>
-</section>
-</main>
-<script>
-const SUPABASE_URL = "https://mxxjldlwyryyzovvsasz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_KIW5HfZx1hc_bBXKl2J1Kw_W-7SFLaJ";
-const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-async function loginUser(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("message");
- if(!email||!password){msg.textContent="Email aur password enter karein.";return;}
- msg.textContent="Logging in...";
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent=error.message;return;}
- showDashboard();
-}
-function showDashboard(){
-
- document.getElementById("login").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
-}function showModule(moduleName) {
-  document.querySelectorAll(".module").forEach(function(module) {
-    module.classList.add("hidden");
-  });
-
-  const selectedModule = document.getElementById(moduleName + "Module");
-
-  if (selectedModule) {
-    selectedModule.classList.remove("hidden");
+/* RESTORE EXISTING LOGIN SESSION */
+db.auth.getSession().then(function({data, error}) {
+  if (error) {
+    document.getElementById("message").textContent = error.message;
+    return;
   }
-function showModule(moduleName) {
-  document.querySelectorAll(".module").forEach(function(module) {
-    module.classList.add("hidden");
-  });
 
-  const selectedModule = document.getElementById(moduleName + "Module");
-
-  if (selectedModule) {
-    selectedModule.classList.remove("hidden");
-  } else {
-    alert("Module not found: " + moduleName);
+  if (data.session) {
+    showDashboard();
   }
-}
-async function logoutUser(){
+});
 
- await db.auth.signOut();
- document.getElementById("dashboard").classList.add("hidden");
- document.getElementById("login").classList.remove("hidden");
-}
-db.auth.getSession().then(({data})=>{
- if(data.session) showDashboard();
+/* HANDLE SESSION EXPIRY / LOGOUT */
+db.auth.onAuthStateChange(function(event, session) {
+  if (event === "SIGNED_OUT" || (!session && event === "TOKEN_REFRESHED")) {
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("login").classList.remove("hidden");
+  }
 });
 </script>
+
 </body>
 </html>
