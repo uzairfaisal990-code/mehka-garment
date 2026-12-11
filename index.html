@@ -285,13 +285,95 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 </section>
 
 <section id="kidsModule" class="module hidden">
-<h2>Kids / Baby Department</h2>
-<p>Module pending development.</p>
-</section>
 
-<section id="productsModule" class="module hidden">
-<h2>Products & Inventory</h2>
-<p>Module pending development.</p>
+<h2>Kids / Baby Department</h2>
+
+<div class="mens-panel">
+<h3>Add New Kids / Baby Product</h3>
+
+<form id="kidsProductForm">
+
+<label>Product Name *</label>
+<input id="kName" required placeholder="Baby Frock, Kids Shirt...">
+
+<label>SKU / Code</label>
+<input id="kSku" placeholder="K-BAB-001">
+
+<label>Category</label>
+<input id="kCategory" placeholder="Baby Suit, Kids Dress, Shirt...">
+
+<label>Brand</label>
+<input id="kBrand" placeholder="Brand name">
+
+<label>Age Range</label>
+<div class="mens-fields">
+<input id="kAgeMin" type="number" min="0" placeholder="Age from">
+<input id="kAgeMax" type="number" min="0" placeholder="Age to">
+</div>
+
+<label>Size</label>
+<input id="kSize" placeholder="Newborn, 0-3M, S, M...">
+
+<label>Colour</label>
+<input id="kColor" placeholder="Pink, Blue, White...">
+
+<label>Design</label>
+<input id="kDesign" placeholder="Printed, Embroidered...">
+
+<div class="mens-fields">
+<div>
+<label>Cost Price (PKR) *</label>
+<input id="kCost" type="number" min="0" step="0.01" required>
+</div>
+<div>
+<label>Sale Price (PKR) *</label>
+<input id="kSale" type="number" min="0" step="0.01" required>
+</div>
+</div>
+
+<div class="mens-fields">
+<div>
+<label>Opening Stock *</label>
+<input id="kStock" type="number" min="0" required>
+</div>
+<div>
+<label>Minimum Stock</label>
+<input id="kMinStock" type="number" min="0" value="2">
+</div>
+</div>
+
+<button type="submit" id="kidsSaveBtn">Save Kids Product</button>
+</form>
+
+<p id="kidsMessage"></p>
+</div>
+
+<div class="mens-panel">
+<h3>Kids / Baby Inventory</h3>
+
+<input id="kidsSearch" placeholder="Search Kids products..." oninput="filterKidsProducts()">
+
+<button type="button" onclick="loadKidsProducts()">Refresh Products</button>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Category</th>
+<th>Size / Colour</th>
+<th>Cost</th>
+<th>Sale</th>
+<th>Stock</th>
+</tr>
+</thead>
+<tbody id="kidsProductList">
+<tr><td colspan="6">Open Kids to load products.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
 </section>
 
 <section id="salesModule" class="module hidden">
@@ -394,6 +476,7 @@ async function showModule(moduleName) {
 
   if (moduleName === "mens") await loadMensProducts();
   if (moduleName === "ladies") await loadLadiesProducts();
+  if (moduleName === "kids") await loadKidsProducts();
 }
 
 /* LOGOUT */
@@ -708,6 +791,122 @@ document.getElementById("ladiesProductForm").addEventListener("submit", async fu
     document.getElementById("lMinStock").value = 2;
 
     await loadLadiesProducts();
+
+  } catch (error) {
+    msg.style.color = "#b42318";
+    msg.textContent = "Error: " + error.message;
+
+  } finally {
+    btn.disabled = false;
+  }
+});
+ let kidsProductsCache = [];
+
+async function loadKidsProducts() {
+  const list = document.getElementById("kidsProductList");
+  list.innerHTML = '<tr><td colspan="6">Loading products...</td></tr>';
+
+  try {
+    const { data, error } = await db.from("products")
+      .select("*")
+      .eq("department", "Kids")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    kidsProductsCache = data || [];
+    renderKidsProducts(kidsProductsCache);
+
+  } catch (error) {
+    list.innerHTML = '<tr><td colspan="6">Error: ' + mensEscape(error.message) + '</td></tr>';
+  }
+}
+
+function renderKidsProducts(products) {
+  const list = document.getElementById("kidsProductList");
+
+  if (!products.length) {
+    list.innerHTML = '<tr><td colspan="6">No Kids products added yet.</td></tr>';
+    return;
+  }
+
+  list.innerHTML = products.map(function(p) {
+    return `<tr>
+      <td>${mensEscape(p.name)}</td>
+      <td>${mensEscape(p.category)}</td>
+      <td>${mensEscape(p.size)} / ${mensEscape(p.color)}</td>
+      <td>PKR ${Number(p.cost_price).toLocaleString()}</td>
+      <td>PKR ${Number(p.sale_price).toLocaleString()}</td>
+      <td>${Number(p.stock_qty)}</td>
+    </tr>`;
+  }).join("");
+}
+
+function filterKidsProducts() {
+  const term = document.getElementById("kidsSearch").value.toLowerCase().trim();
+
+  const filtered = kidsProductsCache.filter(function(p) {
+    return [p.name, p.sku, p.category, p.brand, p.size, p.color]
+      .some(function(value) {
+        return String(value || "").toLowerCase().includes(term);
+      });
+  });
+
+  renderKidsProducts(filtered);
+}
+
+document.getElementById("kidsProductForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const msg = document.getElementById("kidsMessage");
+  const btn = document.getElementById("kidsSaveBtn");
+
+  btn.disabled = true;
+  msg.style.color = "#b42318";
+  msg.textContent = "Saving product...";
+
+  try {
+    const { data: userData, error: userError } = await db.auth.getUser();
+
+    if (userError) throw userError;
+    if (!userData.user) throw new Error("Please login again.");
+
+    const product = {
+      owner_id: userData.user.id,
+      name: document.getElementById("kName").value.trim(),
+      sku: document.getElementById("kSku").value.trim() || null,
+      department: "Kids",
+      category: document.getElementById("kCategory").value.trim() || null,
+      brand: document.getElementById("kBrand").value.trim() || null,
+      age_min: document.getElementById("kAgeMin").value === "" ? null : Number(document.getElementById("kAgeMin").value),
+      age_max: document.getElementById("kAgeMax").value === "" ? null : Number(document.getElementById("kAgeMax").value),
+      size: document.getElementById("kSize").value.trim() || null,
+      color: document.getElementById("kColor").value.trim() || null,
+      design: document.getElementById("kDesign").value.trim() || null,
+      cost_price: Number(document.getElementById("kCost").value),
+      sale_price: Number(document.getElementById("kSale").value),
+      stock_qty: Number(document.getElementById("kStock").value),
+      min_stock: Number(document.getElementById("kMinStock").value || 0),
+      active: true
+    };
+
+    if (product.age_min !== null && product.age_max !== null && product.age_max < product.age_min)
+      throw new Error("Age range is incorrect.");
+
+    if (product.cost_price < 0 || product.sale_price < 0 || product.stock_qty < 0 || product.min_stock < 0)
+      throw new Error("Prices and stock cannot be negative.");
+
+    const { error } = await db.from("products").insert(product);
+
+    if (error) throw error;
+
+    msg.style.color = "green";
+    msg.textContent = "Kids product saved successfully!";
+
+    this.reset();
+    document.getElementById("kMinStock").value = 2;
+
+    await loadKidsProducts();
 
   } catch (error) {
     msg.style.color = "#b42318";
