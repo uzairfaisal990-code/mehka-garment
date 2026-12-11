@@ -54,8 +54,267 @@ nav button{background:#e5eaf2;color:#17243b}
   </section>
 
   <section id="mensModule" class="module hidden">
-    <h2>Mens Department</h2>
-  </section>
+  <h2>Mens Department</h2>
+
+  <div class="mens-panel">
+    <h3>Add New Mens Product</h3>
+
+    <form id="mensProductForm">
+      <label>Product Name *</label>
+      <input id="mName" required placeholder="Product name">
+
+      <label>SKU / Code</label>
+      <input id="mSku" placeholder="Product code">
+
+      <label>Category</label>
+      <input id="mCategory" placeholder="Shirt, T-Shirt, Pants...">
+
+      <label>Brand</label>
+      <input id="mBrand" placeholder="Brand name">
+
+      <label>Age Range</label>
+      <div class="mens-fields">
+        <input id="mAgeMin" type="number" min="0" placeholder="Age from">
+        <input id="mAgeMax" type="number" min="0" placeholder="Age to">
+      </div>
+
+      <label>Size</label>
+      <input id="mSize" placeholder="S, M, L, XL, 29, 30...">
+
+      <label>Colour</label>
+      <input id="mColor" placeholder="Black, White...">
+
+      <label>Design</label>
+      <input id="mDesign" placeholder="Design details">
+
+      <div class="mens-fields">
+        <div>
+          <label>Cost Price (PKR) *</label>
+          <input id="mCost" type="number" min="0" step="0.01" required>
+        </div>
+        <div>
+          <label>Sale Price (PKR) *</label>
+          <input id="mSale" type="number" min="0" step="0.01" required>
+        </div>
+      </div>
+
+      <div class="mens-fields">
+        <div>
+          <label>Opening Stock *</label>
+          <input id="mStock" type="number" min="0" step="1" required>
+        </div>
+        <div>
+          <label>Minimum Stock</label>
+          <input id="mMinStock" type="number" min="0" value="2">
+        </div>
+      </div>
+
+      <button type="submit" id="mensSaveBtn">Save Product</button>
+    </form>
+
+    <p id="mensMessage"></p>
+  </div>
+
+  <div class="mens-panel">
+    <h3>Mens Inventory</h3>
+    <input id="mensSearch" placeholder="Search products..." oninput="filterMensProducts()">
+    <button type="button" onclick="loadMensProducts()">Refresh Products</button>
+
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;margin-top:15px">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Size / Colour</th>
+            <th>Cost</th>
+            <th>Sale</th>
+            <th>Stock</th>
+          </tr>
+        </thead>
+        <tbody id="mensProductList">
+          <tr><td colspan="6">Loading products...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+.mens-panel {
+  background:#fff;
+  padding:18px;
+  margin:15px 0;
+  border-radius:10px;
+  box-shadow:0 2px 10px #00000012;
+}
+.mens-panel label {
+  display:block;
+  margin-top:12px;
+  font-weight:bold;
+}
+.mens-panel input {
+  width:100%;
+  padding:11px;
+  margin-top:5px;
+  border:1px solid #ccc;
+  border-radius:6px;
+}
+.mens-fields {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.mens-panel button {
+  margin-top:15px;
+  padding:12px 18px;
+  background:#17243b;
+  color:white;
+  border:0;
+  border-radius:6px;
+  cursor:pointer;
+}
+#mensProductList th,
+#mensProductList td {
+  padding:10px;
+  border-bottom:1px solid #ddd;
+  text-align:left;
+  white-space:nowrap;
+}
+@media(max-width:600px) {
+  .mens-fields {grid-template-columns:1fr}
+}
+</style>
+
+<script>
+let mensProductsCache = [];
+
+function mensEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+async function loadMensProducts() {
+  const list = document.getElementById("mensProductList");
+  list.innerHTML = '<tr><td colspan="6">Loading...</td></tr>';
+
+  try {
+    const {data, error} = await db
+      .from("products")
+      .select("*")
+      .eq("department", "Mens")
+      .order("created_at", {ascending:false});
+
+    if (error) throw error;
+
+    mensProductsCache = data || [];
+    renderMensProducts(mensProductsCache);
+  } catch(error) {
+    list.innerHTML =
+      '<tr><td colspan="6">Error: ' +
+      mensEscape(error.message) + '</td></tr>';
+  }
+}
+
+function renderMensProducts(products) {
+  const list = document.getElementById("mensProductList");
+
+  if (!products.length) {
+    list.innerHTML =
+      '<tr><td colspan="6">No Mens products added yet.</td></tr>';
+    return;
+  }
+
+  list.innerHTML = products.map(p => `
+    <tr>
+      <td>${mensEscape(p.name)}</td>
+      <td>${mensEscape(p.category)}</td>
+      <td>${mensEscape(p.size)} / ${mensEscape(p.color)}</td>
+      <td>PKR ${Number(p.cost_price).toLocaleString()}</td>
+      <td>PKR ${Number(p.sale_price).toLocaleString()}</td>
+      <td>${Number(p.stock_qty)}</td>
+    </tr>
+  `).join("");
+}
+
+function filterMensProducts() {
+  const term = document.getElementById("mensSearch")
+    .value.toLowerCase().trim();
+
+  const filtered = mensProductsCache.filter(p =>
+    [p.name,p.sku,p.category,p.brand,p.size,p.color]
+      .some(v => String(v || "").toLowerCase().includes(term))
+  );
+
+  renderMensProducts(filtered);
+}
+
+document.getElementById("mensProductForm")
+.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const msg = document.getElementById("mensMessage");
+  const btn = document.getElementById("mensSaveBtn");
+
+  btn.disabled = true;
+  msg.textContent = "Saving product...";
+
+  try {
+    const {data:userData,error:userError} =
+      await db.auth.getUser();
+
+    if (userError) throw userError;
+    if (!userData.user) throw new Error("Please login again.");
+
+    const product = {
+      owner_id:userData.user.id,
+      name:document.getElementById("mName").value.trim(),
+      sku:document.getElementById("mSku").value.trim() || null,
+      department:"Mens",
+      category:document.getElementById("mCategory").value.trim() || null,
+      brand:document.getElementById("mBrand").value.trim() || null,
+      age_min:document.getElementById("mAgeMin").value === ""
+        ? null : Number(document.getElementById("mAgeMin").value),
+      age_max:document.getElementById("mAgeMax").value === ""
+        ? null : Number(document.getElementById("mAgeMax").value),
+      size:document.getElementById("mSize").value.trim() || null,
+      color:document.getElementById("mColor").value.trim() || null,
+      design:document.getElementById("mDesign").value.trim() || null,
+      cost_price:Number(document.getElementById("mCost").value),
+      sale_price:Number(document.getElementById("mSale").value),
+      stock_qty:Number(document.getElementById("mStock").value),
+      min_stock:Number(document.getElementById("mMinStock").value || 0),
+      active:true
+    };
+
+    if (product.age_min !== null && product.age_max !== null &&
+        product.age_max < product.age_min) {
+      throw new Error("Age range is incorrect.");
+    }
+
+    if (product.sale_price < 0 || product.cost_price < 0 ||
+        product.stock_qty < 0) {
+      throw new Error("Prices and stock cannot be negative.");
+    }
+
+    const {error} = await db.from("products").insert(product);
+    if (error) throw error;
+
+    msg.textContent = "Product saved successfully!";
+    this.reset();
+    document.getElementById("mMinStock").value = 2;
+    await loadMensProducts();
+
+  } catch(error) {
+    msg.textContent = "Error: " + error.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+</script>
 
   <section id="ladiesModule" class="module hidden">
     <h2>Ladies Department</h2>
