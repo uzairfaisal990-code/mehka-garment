@@ -794,6 +794,7 @@ async function showModule(moduleName) {
   if (moduleName === "sales") await loadSalesModule();
   if (moduleName === "customers") await loadCustomers();
  if (moduleName === "purchases") await loadPurchasesModule();
+ if (moduleName === "expenses") await loadExpenses();
 }
 
 /* LOGOUT */
@@ -1787,6 +1788,87 @@ document.getElementById("purchaseForm").addEventListener("submit", async functio
   document.getElementById("purchasePaid").value = 0;
 
   await loadPurchasesModule();
+});
+ // EXPENSES MODULE
+
+async function loadExpenses() {
+  const list = document.getElementById("expensesList");
+
+  list.innerHTML = '<tr><td colspan="5">Loading expenses...</td></tr>';
+
+  const { data, error } = await db
+    .from("expenses")
+    .select("id,title,category,amount,expense_date,notes")
+    .order("expense_date", { ascending: false });
+
+  if (error) {
+    list.innerHTML =
+      `<tr><td colspan="5">Error: ${error.message}</td></tr>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.innerHTML =
+      '<tr><td colspan="5">No expenses found.</td></tr>';
+    return;
+  }
+
+  list.innerHTML = data.map(item => `
+    <tr>
+      <td>${item.expense_date || ""}</td>
+      <td>${item.category || ""}</td>
+      <td>PKR ${Number(item.amount).toFixed(2)}</td>
+      <td>${(item.notes || "").split(" | ")[0]}</td>
+      <td>${(item.notes || "").split(" | ").slice(1).join(" | ")}</td>
+    </tr>
+  `).join("");
+}
+
+
+// SAVE EXPENSE
+
+document.getElementById("expenseForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("expenseMessage");
+  message.textContent = "Saving expense...";
+
+  const { data: userData, error: userError } = await db.auth.getUser();
+
+  if (userError || !userData.user) {
+    message.textContent = "Please login first.";
+    return;
+  }
+
+  const category = document.getElementById("expenseCategory").value;
+  const amount = Number(document.getElementById("expenseAmount").value);
+  const payment = document.getElementById("expensePaymentMethod").value;
+  const date = document.getElementById("expenseDate").value;
+  const description = document.getElementById("expenseDescription").value.trim();
+
+  if (!category || amount <= 0 || !date) {
+    message.textContent = "Please enter valid expense details.";
+    return;
+  }
+
+  const { error } = await db.from("expenses").insert({
+    owner_id: userData.user.id,
+    title: description || category,
+    category: category,
+    amount: amount,
+    expense_date: date,
+    notes: "Payment: " + payment + " | " + description
+  });
+
+  if (error) {
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "Expense saved successfully!";
+  this.reset();
+
+  await loadExpenses();
 });
 </script>
 
