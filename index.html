@@ -496,9 +496,51 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
   </div>
 </section>
 
+<!-- CUSTOMERS MODULE -->
 <section id="customersModule" class="module hidden">
-<h2>Customers & Udhaar</h2>
-<p>Module pending development.</p>
+  <h2>Customers Management</h2>
+
+  <div class="mens-panel">
+    <h3>Add New Customer</h3>
+
+    <form id="customerForm">
+      <label>Customer Name *</label>
+      <input id="customerName" type="text" required placeholder="Enter customer name">
+
+      <label>Phone Number</label>
+      <input id="customerPhone" type="tel" placeholder="03XXXXXXXXX">
+
+      <label>Address</label>
+      <input id="customerAddress" type="text" placeholder="Customer address">
+
+      <label>Notes</label>
+      <input id="customerNotes" type="text" placeholder="Additional details">
+
+      <button type="submit">Save Customer</button>
+      <p id="customerMessage"></p>
+    </form>
+  </div>
+
+  <div class="mens-panel">
+    <h3>All Customers</h3>
+
+    <button type="button" onclick="loadCustomers()">Refresh Customers</button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Address</th>
+          </tr>
+        </thead>
+        <tbody id="customersList">
+          <tr><td colspan="3">Loading customers...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </section>
 
 <section id="purchasesModule" class="module hidden">
@@ -1379,6 +1421,66 @@ document.getElementById("saleForm").addEventListener("submit", async function(ev
     button.textContent = "Save Sale & Invoice";
   }
 });
+// CUSTOMERS MODULE
+
+async function loadCustomers() {
+  const list = document.getElementById("customersList");
+  list.innerHTML = '<tr><td colspan="3">Loading...</td></tr>';
+
+  const { data, error } = await db
+    .from("customers")
+    .select("id,name,phone,address")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.innerHTML = '<tr><td colspan="3">Error loading customers</td></tr>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.innerHTML = '<tr><td colspan="3">No customers found</td></tr>';
+    return;
+  }
+
+  list.innerHTML = data.map(customer => `
+    <tr>
+      <td>${customer.name || ""}</td>
+      <td>${customer.phone || ""}</td>
+      <td>${customer.address || ""}</td>
+    </tr>
+  `).join("");
+}
+
+document.getElementById("customerForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("customerMessage");
+  message.textContent = "Saving customer...";
+
+  const { data: userData } = await db.auth.getUser();
+
+  if (!userData.user) {
+    message.textContent = "Please login first.";
+    return;
+  }
+
+  const { error } = await db.from("customers").insert({
+    owner_id: userData.user.id,
+    name: document.getElementById("customerName").value.trim(),
+    phone: document.getElementById("customerPhone").value.trim(),
+    address: document.getElementById("customerAddress").value.trim(),
+    notes: document.getElementById("customerNotes").value.trim()
+  });
+
+  if (error) {
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "Customer saved successfully!";
+  this.reset();
+  await loadCustomers();
+}); 
 </script>
 
 </body>
