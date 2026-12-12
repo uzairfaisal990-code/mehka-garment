@@ -897,6 +897,7 @@ async function showModule(moduleName) {
   if (moduleName === "customers") await loadCustomers();
  if (moduleName === "purchases") await loadPurchasesModule();
  if (moduleName === "expenses") await loadExpenses();
+ if (moduleName === "staff") await loadStaffModule();
 }
 
 /* LOGOUT */
@@ -1971,6 +1972,205 @@ document.getElementById("expenseForm").addEventListener("submit", async function
   this.reset();
 
   await loadExpenses();
+});
+ // STAFF MODULE
+
+async function loadStaffModule() {
+  const { data, error } = await db
+    .from("staff")
+    .select("id,name,phone,basic_salary,joining_date,active")
+    .eq("active", true)
+    .order("name");
+
+  const list = document.getElementById("staffList");
+  const attendanceSelect = document.getElementById("attendanceStaff");
+  const salarySelect = document.getElementById("salaryStaff");
+
+  if (error) {
+    list.innerHTML = `<tr><td colspan="4">${error.message}</td></tr>`;
+    return;
+  }
+
+  list.innerHTML = data.length ? data.map(s => `
+    <tr>
+      <td>${s.name || ""}</td>
+      <td>${s.phone || ""}</td>
+      <td>Staff</td>
+      <td>PKR ${Number(s.basic_salary || 0).toFixed(2)}</td>
+    </tr>
+  `).join("") : '<tr><td colspan="4">No staff found.</td></tr>';
+
+  const options = data.map(s =>
+    `<option value="${s.id}" data-salary="${s.basic_salary || 0}">
+      ${s.name}
+    </option>`
+  ).join("");
+
+  attendanceSelect.innerHTML =
+    '<option value="">Select Staff</option>' + options;
+
+  salarySelect.innerHTML =
+    '<option value="">Select Staff</option>' + options;
+}
+
+
+// SAVE STAFF
+
+document.getElementById("staffForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("staffMessage");
+  message.textContent = "Saving staff...";
+
+  const { data: auth } = await db.auth.getUser();
+  if (!auth.user) {
+    message.textContent = "Please login first.";
+    return;
+  }
+
+  const { error } = await db.from("staff").insert({
+    owner_id: auth.user.id,
+    name: document.getElementById("staffName").value.trim(),
+    phone: document.getElementById("staffPhone").value.trim(),
+    joining_date: document.getElementById("staffJoiningDate").value || null,
+    salary_type: "Monthly",
+    basic_salary: Number(document.getElementById("staffSalary").value),
+    active: true
+  });
+
+  if (error) {
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "Staff saved successfully!";
+  this.reset();
+  await loadStaffModule();
+});
+
+
+// SAVE ATTENDANCE
+
+document.getElementById("attendanceForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("attendanceMessage");
+  message.textContent = "Saving attendance...";
+
+  const { data: auth } = await db.auth.getUser();
+
+  const status = document.getElementById("attendanceStatus").value;
+
+  const { error } = await db.from("attendance").insert({
+    owner_id: auth.user.id,
+    staff_id: document.getElementById("attendanceStaff").value,
+    attendance_date: document.getElementById("attendanceDate").value,
+    status: status,
+    leave_type: null,
+    notes: document.getElementById("attendanceNotes").value.trim()
+  });
+
+  if (error) {
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "Attendance saved successfully!";
+  this.reset();
+});
+
+
+// SELECT STAFF SALARY
+
+document.getElementById("salaryStaff").addEventListener("change", function() {
+  const option = this.options[this.selectedIndex];
+  document.getElementById("salaryAmount").value =
+    option.dataset.salary || "";
+});
+
+
+// SAVE SALARY PAYMENT
+
+document.getElementById("salaryForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("salaryMessage");
+  message.textContent = "Saving salary payment...";
+
+  const { data: auth } = await db.auth.getUser();
+
+  if (!auth.user) {
+    message.textContent = "Please login first.";
+    return;
+  }
+
+  const staffId = document.getElementById("salaryStaff").value;
+  const amount = Number(document.getElementById("salaryAmount").value);
+  const date = document.getElementById("salaryDate").value;
+
+  if (!staffId || amount <= 0 || !date) {
+    message.textContent = "Please enter valid details.";
+    return;
+  }
+
+  const month = date.slice(0, 7) + "-01";
+
+  const { data: existing, error: findError } = await db
+    .from("salary_records")
+    .select("id")
+    .eq("staff_id", staffId)
+    .eq("month", month)
+    .maybeSingle();
+
+  if (findError) {
+    message.textContent = "Salary record error: " + findError.message;
+    return;
+  }
+
+  let salaryId = existing?.id;
+
+  if (!salaryId) {
+    const selected = document.getElementById("salaryStaff")
+      .selectedOptions[0];
+
+    const { data: record, error: recordError } = await db
+      .from("salary_records")
+      .insert({
+        owner_id: auth.user.id,
+        staff_id: staffId,
+        month: month,
+        basic_salary: Number(selected.dataset.salary || 0),
+        bonus: 0,
+        deductions: 0
+      })
+      .select("id")
+      .single();
+
+    if (recordError) {
+      message.textContent = "Salary record error: " + recordError.message;
+      return;
+    }
+
+    salaryId = record.id;
+  }
+
+  const { error } = await db.from("salary_payments").insert({
+    owner_id: auth.user.id,
+    salary_id: salaryId,
+    staff_id: staffId,
+    amount: amount,
+    payment_date: new Date(date + "T12:00:00").toISOString(),
+    payment_type: document.getElementById("salaryPaymentMethod").value,
+    notes: document.getElementById("salaryNotes").value.trim()
+  });
+
+  if (error) {
+    message.textContent = "Payment error: " + error.message;
+    return;
+  }
+
+  message.textContent = "Salary payment saved successfully!";
+  this.reset();
 });
 </script>
 
