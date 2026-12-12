@@ -630,11 +630,75 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
   </div>
 </section>
 
+<!-- EXPENSES MODULE -->
 <section id="expensesModule" class="module hidden">
-<h2>Expenses & Cash</h2>
-<p>Module pending development.</p>
-</section>
+  <h2>Expenses & Cash Management</h2>
 
+  <div class="mens-panel">
+    <h3>Add New Expense</h3>
+
+    <form id="expenseForm">
+
+      <label>Expense Category *</label>
+      <select id="expenseCategory" required>
+        <option value="">Select Category</option>
+        <option value="Shop Rent">Shop Rent</option>
+        <option value="Electricity">Electricity Bill</option>
+        <option value="Water">Water Bill</option>
+        <option value="Transport">Transport</option>
+        <option value="Food">Food / Tea</option>
+        <option value="Staff">Staff Expense</option>
+        <option value="Repair">Repair & Maintenance</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label>Amount (PKR) *</label>
+      <input id="expenseAmount" type="number" min="0.01" step="0.01" required>
+
+      <label>Payment Method</label>
+      <select id="expensePaymentMethod">
+        <option value="Cash">Cash</option>
+        <option value="Bank">Bank</option>
+        <option value="Online">Online</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label>Expense Date</label>
+      <input id="expenseDate" type="date" required>
+
+      <label>Description</label>
+      <input id="expenseDescription" placeholder="Expense details">
+
+      <button type="submit">Save Expense</button>
+      <p id="expenseMessage"></p>
+
+    </form>
+  </div>
+
+  <div class="mens-panel">
+    <h3>Expense History</h3>
+
+    <button type="button" onclick="loadExpenses()">Refresh Expenses</button>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Payment</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+
+        <tbody id="expensesList">
+          <tr><td colspan="5">No expenses loaded.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 <section id="staffModule" class="module hidden">
 <h2>Staff, Attendance & Salary</h2>
 <p>Module pending development.</p>
