@@ -729,6 +729,7 @@ async function showModule(moduleName) {
   if (moduleName === "products") await loadAllProducts();
   if (moduleName === "sales") await loadSalesModule();
   if (moduleName === "customers") await loadCustomers();
+ if (moduleName === "purchases") await loadPurchasesModule();
 }
 
 /* LOGOUT */
@@ -1563,7 +1564,114 @@ document.getElementById("customerForm").addEventListener("submit", async functio
   message.textContent = "Customer saved successfully!";
   this.reset();
   await loadCustomers();
-}); 
+});
+ // PURCHASES & SUPPLIERS MODULE
+
+async function loadPurchasesModule() {
+  const supplierSelect = document.getElementById("purchaseSupplier");
+  const productSelect = document.getElementById("purchaseProduct");
+  const purchasesList = document.getElementById("purchasesList");
+
+  const { data: suppliers, error: supplierError } = await db
+    .from("suppliers")
+    .select("id,name")
+    .order("name");
+
+  if (supplierError) {
+    alert("Supplier loading error: " + supplierError.message);
+    return;
+  }
+
+  supplierSelect.innerHTML = '<option value="">Select Supplier</option>';
+
+  suppliers.forEach(supplier => {
+    supplierSelect.innerHTML +=
+      `<option value="${supplier.id}">${supplier.name}</option>`;
+  });
+
+  const { data: products, error: productError } = await db
+    .from("products")
+    .select("id,name,cost_price,stock_qty")
+    .eq("active", true)
+    .order("name");
+
+  if (productError) {
+    alert("Product loading error: " + productError.message);
+    return;
+  }
+
+  productSelect.innerHTML = '<option value="">Select Product</option>';
+
+  products.forEach(product => {
+    productSelect.innerHTML +=
+      `<option value="${product.id}" data-price="${product.cost_price || 0}">
+        ${product.name} (Stock: ${product.stock_qty})
+      </option>`;
+  });
+
+  const { data: purchases, error: purchaseError } = await db
+    .from("purchases")
+    .select("id,invoice_no,purchase_date,total")
+    .order("purchase_date", { ascending: false });
+
+  if (purchaseError) {
+    purchasesList.innerHTML =
+      `<tr><td colspan="5">${purchaseError.message}</td></tr>`;
+    return;
+  }
+
+  if (!purchases || purchases.length === 0) {
+    purchasesList.innerHTML =
+      '<tr><td colspan="5">No purchases found.</td></tr>';
+    return;
+  }
+
+  purchasesList.innerHTML = purchases.map(purchase => `
+    <tr>
+      <td>${purchase.purchase_date
+        ? new Date(purchase.purchase_date).toLocaleDateString()
+        : ""}</td>
+      <td>${purchase.invoice_no || ""}</td>
+      <td>Saved purchase</td>
+      <td>-</td>
+      <td>PKR ${Number(purchase.total || 0).toFixed(2)}</td>
+    </tr>
+  `).join("");
+}
+
+
+// SAVE SUPPLIER
+
+document.getElementById("supplierForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("supplierMessage");
+  message.textContent = "Saving supplier...";
+
+  const { data: userData } = await db.auth.getUser();
+
+  if (!userData.user) {
+    message.textContent = "Please login first.";
+    return;
+  }
+
+  const { error } = await db.from("suppliers").insert({
+    owner_id: userData.user.id,
+    name: document.getElementById("supplierName").value.trim(),
+    phone: document.getElementById("supplierPhone").value.trim(),
+    address: document.getElementById("supplierAddress").value.trim(),
+    notes: document.getElementById("supplierNotes").value.trim()
+  });
+
+  if (error) {
+    message.textContent = "Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "Supplier saved successfully!";
+  this.reset();
+  await loadPurchasesModule();
+});
 </script>
 
 </body>
