@@ -806,11 +806,54 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
     </form>
   </div>
 </section>
+<!-- BUSINESS REPORTS MODULE -->
 <section id="reportsModule" class="module hidden">
-<h2>Business Reports</h2>
-<p>Module pending development.</p>
-</section>
+  <h2>Business Reports & Analytics</h2>
 
+  <div class="mens-panel">
+    <h3>Report Period</h3>
+    <label>Start Date</label>
+    <input type="date" id="reportStartDate">
+
+    <label>End Date</label>
+    <input type="date" id="reportEndDate">
+
+    <button type="button" onclick="loadBusinessReports()">
+      Generate Reports
+    </button>
+    <p id="reportMessage"></p>
+  </div>
+
+  <div class="mens-panel">
+    <h3>Sales & Profit</h3>
+    <p>Total Sales: PKR <strong id="reportSales">0</strong></p>
+    <p>Total Profit: PKR <strong id="reportProfit">0</strong></p>
+    <p>Total Orders: <strong id="reportOrders">0</strong></p>
+  </div>
+
+  <div class="mens-panel">
+    <h3>Purchases & Expenses</h3>
+    <p>Total Purchases: PKR <strong id="reportPurchases">0</strong></p>
+    <p>Total Expenses: PKR <strong id="reportExpenses">0</strong></p>
+  </div>
+
+  <div class="mens-panel">
+    <h3>Customer & Supplier</h3>
+    <p>Customer Udhaar: PKR <strong id="reportCustomerDue">0</strong></p>
+    <p>Supplier Due: PKR <strong id="reportSupplierDue">0</strong></p>
+  </div>
+
+  <div class="mens-panel">
+    <h3>Staff Salary</h3>
+    <p>Total Salary Paid: PKR <strong id="reportSalary">0</strong></p>
+  </div>
+
+  <div class="mens-panel">
+    <h3>Stock Summary</h3>
+    <p>Total Products: <strong id="reportProducts">0</strong></p>
+    <p>Total Stock Quantity: <strong id="reportStock">0</strong></p>
+  </div>
+</section>
 </section>
 </main>
 
@@ -898,6 +941,7 @@ async function showModule(moduleName) {
  if (moduleName === "purchases") await loadPurchasesModule();
  if (moduleName === "expenses") await loadExpenses();
  if (moduleName === "staff") await loadStaffModule();
+ if (moduleName === "reports") await loadBusinessReports();
 }
 
 /* LOGOUT */
@@ -2172,6 +2216,111 @@ document.getElementById("salaryForm").addEventListener("submit", async function(
   message.textContent = "Salary payment saved successfully!";
   this.reset();
 });
+ // ================= BUSINESS REPORTS =================
+
+async function loadBusinessReports() {
+  const message = document.getElementById("reportMessage");
+  message.textContent = "Loading reports...";
+
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+
+    const start = document.getElementById("reportStartDate").value || today.slice(0, 8) + "01";
+    const end = document.getElementById("reportEndDate").value || today;
+
+    const [salesRes, itemsRes, purchasesRes, expensesRes, salaryRes,
+           productsRes, allSalesRes, customerPaymentsRes,
+           allPurchasesRes, supplierPaymentsRes] = await Promise.all([
+
+      db.from("sales").select("id,total,discount").gte("sale_date", start).lte("sale_date", end),
+
+      db.from("sale_items").select("sale_id,quantity,unit_cost,line_total"),
+
+      db.from("purchases").select("total").gte("purchase_date", start).lte("purchase_date", end),
+
+      db.from("expenses").select("amount").gte("expense_date", start).lte("expense_date", end),
+
+      db.from("salary_payments").select("amount").gte("payment_date", start).lte("payment_date", end),
+
+      db.from("products").select("id,stock_qty").eq("active", true),
+
+      db.from("sales").select("id,total"),
+
+      db.from("customer_payments").select("amount"),
+
+      db.from("purchases").select("id,total"),
+
+      db.from("supplier_payments").select("amount")
+    ]);
+
+    const results = [
+      salesRes, itemsRes, purchasesRes, expensesRes, salaryRes,
+      productsRes, allSalesRes, customerPaymentsRes,
+      allPurchasesRes, supplierPaymentsRes
+    ];
+
+    const error = results.find(r => r.error);
+    if (error) throw error.error;
+
+    const sales = salesRes.data || [];
+    const items = itemsRes.data || [];
+    const purchases = purchasesRes.data || [];
+    const expenses = expensesRes.data || [];
+    const salaries = salaryRes.data || [];
+    const products = productsRes.data || [];
+
+    const salesIds = new Set(sales.map(s => s.id));
+
+    const totalSales = sales.reduce((sum, s) => sum + Number(s.total || 0), 0);
+
+    const totalProfit = items
+      .filter(i => salesIds.has(i.sale_id))
+      .reduce((sum, i) =>
+        sum + Number(i.line_total || 0) -
+        Number(i.quantity || 0) * Number(i.unit_cost || 0), 0)
+      - sales.reduce((sum, s) => sum + Number(s.discount || 0), 0);
+
+    const totalPurchases = purchases.reduce((sum, p) => sum + Number(p.total || 0), 0);
+    const totalExpenses = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+    const totalSalary = salaries.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+
+    const allSales = allSalesRes.data || [];
+    const customerPaid = (customerPaymentsRes.data || [])
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const customerDue = allSales.reduce((sum, s) => sum + Number(s.total || 0), 0) - customerPaid;
+
+    const allPurchases = allPurchasesRes.data || [];
+    const supplierPaid = (supplierPaymentsRes.data || [])
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    const supplierDue = allPurchases.reduce((sum, p) => sum + Number(p.total || 0), 0) - supplierPaid;
+
+    const stock = products.reduce((sum, p) => sum + Number(p.stock_qty || 0), 0);
+
+    function show(id, value) {
+      document.getElementById(id).textContent =
+        Math.round(value * 100) / 100;
+    }
+
+    show("reportSales", totalSales);
+    show("reportProfit", totalProfit);
+    show("reportOrders", sales.length);
+    show("reportPurchases", totalPurchases);
+    show("reportExpenses", totalExpenses);
+    show("reportCustomerDue", Math.max(0, customerDue));
+    show("reportSupplierDue", Math.max(0, supplierDue));
+    show("reportSalary", totalSalary);
+    show("reportProducts", products.length);
+    show("reportStock", stock);
+
+    message.textContent = "Reports loaded successfully!";
+
+  } catch (error) {
+    console.error("Reports Error:", error);
+    message.textContent = "Error: " + error.message;
+  }
+}
 </script>
 
 </body>
