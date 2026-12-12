@@ -998,6 +998,7 @@ async function showModule(moduleName) {
  if (moduleName === "expenses") await loadExpenses();
  if (moduleName === "staff") await loadStaffModule();
  if (moduleName === "reports") await loadBusinessReports();
+ if (moduleName === "cash") await loadCashModule();
 }
 
 /* LOGOUT */
@@ -2377,6 +2378,97 @@ async function loadBusinessReports() {
     message.textContent = "Error: " + error.message;
   }
 }
+ // ============ CASH MANAGEMENT ============
+
+async function loadCashModule() {
+  const message = document.getElementById("cashMessage");
+
+  try {
+    const { data, error } = await db
+      .from("cash_transactions")
+      .select("id, transaction_type, amount, transaction_date, description")
+      .order("transaction_date", { ascending: false });
+
+    if (error) throw error;
+
+    let totalIn = 0;
+    let totalOut = 0;
+
+    const rows = data || [];
+
+    rows.forEach(item => {
+      if (item.transaction_type === "Cash In") {
+        totalIn += Number(item.amount || 0);
+      } else if (item.transaction_type === "Cash Out") {
+        totalOut += Number(item.amount || 0);
+      }
+    });
+
+    document.getElementById("cashTotalIn").textContent = totalIn.toFixed(2);
+    document.getElementById("cashTotalOut").textContent = totalOut.toFixed(2);
+    document.getElementById("cashBalance").textContent = (totalIn - totalOut).toFixed(2);
+
+    document.getElementById("cashList").innerHTML = rows.length
+      ? rows.map(item => `
+        <tr>
+          <td>${new Date(item.transaction_date).toLocaleDateString()}</td>
+          <td>${item.transaction_type}</td>
+          <td>${item.description || "-"}</td>
+          <td>PKR ${Number(item.amount).toFixed(2)}</td>
+        </tr>
+      `).join("")
+      : '<tr><td colspan="4">No transactions found.</td></tr>';
+
+  } catch (error) {
+    console.error("Cash Error:", error);
+    if (message) message.textContent = "Error: " + error.message;
+  }
+}
+
+document.getElementById("cashForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("cashMessage");
+  message.textContent = "Saving...";
+
+  try {
+    const { data: authData, error: authError } = await db.auth.getUser();
+    if (authError) throw authError;
+
+    const user = authData.user;
+    if (!user) throw new Error("Please login again.");
+
+    const type = document.getElementById("cashType").value;
+    const amount = Number(document.getElementById("cashAmount").value);
+    const category = document.getElementById("cashCategory").value.trim();
+    const date = document.getElementById("cashDate").value;
+    const notes = document.getElementById("cashNotes").value.trim();
+
+    const { error } = await db.from("cash_transactions").insert({
+      owner_id: user.id,
+      transaction_type: type,
+      amount: amount,
+      transaction_date: new Date(date + "T12:00:00").toISOString(),
+      description: category + (notes ? " - " + notes : "")
+    });
+
+    if (error) throw error;
+
+    message.textContent = "Cash transaction saved successfully!";
+    this.reset();
+    document.getElementById("cashDate").value =
+      new Date().toISOString().slice(0, 10);
+
+    await loadCashModule();
+
+  } catch (error) {
+    console.error("Cash Save Error:", error);
+    message.textContent = "Error: " + error.message;
+  }
+});
+
+document.getElementById("cashDate").value =
+  new Date().toISOString().slice(0, 10);
 </script>
 
 </body>
