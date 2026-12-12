@@ -414,9 +414,86 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 </div>
 
 </section>
+<!-- SALES MODULE -->
 <section id="salesModule" class="module hidden">
-<h2>Sales & Invoices</h2>
-<p>Module pending development.</p>
+  <h2>Sales & Invoices</h2>
+
+  <div class="mens-panel">
+    <h3>Create New Sale</h3>
+    <form id="saleForm">
+
+      <label>Customer</label>
+      <select id="saleCustomer" style="width:100%;padding:12px;margin:7px 0;border:1px solid #d7dce5;border-radius:8px">
+        <option value="">Walk-in Customer</option>
+      </select>
+
+      <label>Invoice Number</label>
+      <input id="saleInvoice" readonly>
+
+      <label>Product *</label>
+      <select id="saleProduct" required style="width:100%;padding:12px;margin:7px 0;border:1px solid #d7dce5;border-radius:8px">
+        <option value="">Select Product</option>
+      </select>
+
+      <label>Quantity *</label>
+      <input id="saleQuantity" type="number" min="1" step="1" value="1" required>
+
+      <label>Sale Price (PKR) *</label>
+      <input id="salePrice" type="number" min="0" step="0.01" required>
+
+      <button type="button" id="addSaleItemBtn" onclick="addSaleItem()">Add Product to Bill</button>
+
+      <h3>Bill Items</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th>Action</th></tr>
+          </thead>
+          <tbody id="saleItemsList">
+            <tr><td colspan="5">No products added.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <label>Discount (PKR)</label>
+      <input id="saleDiscount" type="number" min="0" step="0.01" value="0">
+
+      <label>Total Bill (PKR)</label>
+      <input id="saleTotal" readonly value="0">
+
+      <label>Paid Amount (PKR)</label>
+      <input id="salePaid" type="number" min="0" step="0.01" value="0">
+
+      <label>Payment Method</label>
+      <select id="salePaymentMethod" style="width:100%;padding:12px;margin:7px 0;border:1px solid #d7dce5;border-radius:8px">
+        <option value="Cash">Cash</option>
+        <option value="Bank">Bank</option>
+        <option value="Online">Online</option>
+        <option value="Other">Other</option>
+      </select>
+
+      <label>Notes</label>
+      <input id="saleNotes" placeholder="Sale details...">
+
+      <button type="submit" id="saveSaleBtn">Save Sale & Invoice</button>
+      <p id="saleMessage"></p>
+    </form>
+  </div>
+
+  <div class="mens-panel">
+    <h3>Sales History</h3>
+    <button type="button" onclick="loadSalesHistory()">Refresh Sales</button>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th></tr>
+        </thead>
+        <tbody id="salesHistoryList">
+          <tr><td colspan="4">Open Sales to load history.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </section>
 
 <section id="customersModule" class="module hidden">
