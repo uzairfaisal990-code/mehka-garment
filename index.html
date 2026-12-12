@@ -1672,6 +1672,58 @@ document.getElementById("supplierForm").addEventListener("submit", async functio
   this.reset();
   await loadPurchasesModule();
 });
+ // SAVE PURCHASE
+
+document.getElementById("purchaseProduct").addEventListener("change", function() {
+  const selected = this.options[this.selectedIndex];
+  document.getElementById("purchasePrice").value =
+    selected.dataset.price || "";
+});
+
+document.getElementById("purchaseForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("purchaseMessage");
+  message.textContent = "Saving purchase...";
+
+  const supplierId = document.getElementById("purchaseSupplier").value;
+  const productId = document.getElementById("purchaseProduct").value;
+  const quantity = Number(document.getElementById("purchaseQuantity").value);
+  const price = Number(document.getElementById("purchasePrice").value);
+  const paid = Number(document.getElementById("purchasePaid").value);
+
+  if (!supplierId || !productId || quantity < 1 || price < 0 || paid < 0) {
+    message.textContent = "Please enter valid purchase details.";
+    return;
+  }
+
+  const invoiceNo = "PUR-" + Date.now();
+
+  const { data, error } = await db.rpc("create_mehka_purchase", {
+    p_supplier_id: supplierId,
+    p_invoice_no: invoiceNo,
+    p_paid_amount: paid,
+    p_payment_method: document.getElementById("purchasePaymentMethod").value,
+    p_notes: document.getElementById("purchaseNotes").value.trim(),
+    p_items: [{
+      product_id: productId,
+      quantity: quantity,
+      unit_cost: price
+    }]
+  });
+
+  if (error) {
+    message.textContent = "Purchase Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "Purchase saved successfully! Invoice: " + invoiceNo;
+
+  this.reset();
+  document.getElementById("purchasePaid").value = 0;
+
+  await loadPurchasesModule();
+});
 </script>
 
 </body>
