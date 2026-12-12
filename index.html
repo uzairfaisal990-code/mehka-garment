@@ -525,7 +525,8 @@ async function showModule(moduleName) {
   if (moduleName === "mens") await loadMensProducts();
   if (moduleName === "ladies") await loadLadiesProducts();
   if (moduleName === "kids") await loadKidsProducts();
- if (moduleName === "products") await loadAllProducts();
+  if (moduleName === "products") await loadAllProducts();
+  if (moduleName === "sales") await loadSalesModule();
 }
 
 /* LOGOUT */
@@ -1035,7 +1036,272 @@ function filterAllProducts() {
   });
 
   renderAllProducts(filtered);
-} 
+}
+/* SALES MODULE - INITIAL DATA LOADER */
+
+let saleProducts = [];
+let saleCustomers = [];
+let saleCart = [];
+
+async function loadSalesModule() {
+  const message = document.getElementById("saleMessage");
+
+  if (message) message.textContent = "Loading products and customers...";
+
+  const { data: products, error: productError } = await db
+    .from("products")
+    .select("id, name, department, cost_price, sale_price, stock_qty")
+    .eq("owner_id", (await db.auth.getUser()).data.user.id)
+    .gt("stock_qty", 0)
+    .order("name");
+
+  if (productError) {
+    if (message) message.textContent = "Products error: " + productError.message;
+    return;
+  }
+
+  const { data: customers, error: customerError } = await db
+    .from("customers")
+    .select("id, name, phone")
+    .order("name");
+
+  if (customerError) {
+    if (message) message.textContent = "Customers error: " + customerError.message;
+    return;
+  }
+
+  saleProducts = products || [];
+  saleCustomers = customers || [];
+
+  const productSelect = document.getElementById("saleProduct");
+  const customerSelect = document.getElementById("saleCustomer");
+
+  productSelect.innerHTML = '<option value="">Select Product</option>';
+
+  saleProducts.forEach(function(product) {
+    productSelect.innerHTML +=
+      `<option value="${product.id}">${product.name} | ${product.department} | Stock: ${product.stock_qty}</option>`;
+  });
+
+  customerSelect.innerHTML = '<option value="">Walk-in Customer</option>';
+
+  saleCustomers.forEach(function(customer) {
+    customerSelect.innerHTML +=
+      `<option value="${customer.id}">${customer.name}</option>`;
+  });
+
+  const invoice = document.getElementById("saleInvoice");
+  invoice.value = "MEHKA-" + Date.now();
+
+  if (message) {
+    message.textContent = "Products and customers loaded successfully.";
+  }
+
+  await loadSalesHistory();
+}
+/* SALES BILL FUNCTIONS */
+
+function addSaleItem() {
+  const productId = document.getElementById("saleProduct").value;
+  const quantity = parseInt(document.getElementById("saleQuantity").value);
+  const price = parseFloat(document.getElementById("salePrice").value);
+
+  const product = saleProducts.find(p => p.id === productId);
+
+  if (!product) {
+    alert("Please select a product.");
+    return;
+  }
+
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    alert("Enter a valid quantity.");
+    return;
+  }
+
+  if (quantity > product.stock_qty) {
+    alert("Available stock: " + product.stock_qty);
+    return;
+  }
+
+  if (!Number.isFinite(price) || price < 0) {
+    alert("Enter a valid sale price.");
+    return;
+  }
+
+  const existing = saleCart.find(item => item.product_id === productId);
+
+  const newQuantity = (existing ? existing.quantity : 0) + quantity;
+
+  if (newQuantity > product.stock_qty) {
+    alert("Not enough stock available.");
+    return;
+  }
+
+  if (existing) {
+    existing.quantity = newQuantity;
+    existing.line_total = existing.quantity * existing.unit_price;
+  } else {
+    saleCart.push({
+      product_id: product.id,
+      product_name: product.name,
+      department: product.department,
+      quantity: quantity,
+      unit_price: price,
+      unit_cost: product.cost_price,
+      line_total: quantity * price
+    });
+  }
+
+  renderSaleItems();
+
+  document.getElementById("saleQuantity").value = 1;
+}
+
+function renderSaleItems() {
+  const list = document.getElementById("saleItemsList");
+
+  if (saleCart.length === 0) {
+    list.innerHTML = '<tr><td colspan="5">No products added.</td></tr>';
+  } else {
+    list.innerHTML = saleCart.map((item, index) => `
+      <tr>
+        <td>${item.product_name}</td>
+        <td>${item.quantity}</td>
+        <td>${item.unit_price.toFixed(2)}</td>
+        <td>${item.line_total.toFixed(2)}</td>
+        <td><button type="button" onclick="removeSaleItem(${index})">Remove</button></td>
+      </tr>
+    `).join("");
+  }
+
+  updateSaleTotal();
+}
+
+function removeSaleItem(index) {
+  saleCart.splice(index, 1);
+  renderSaleItems();
+}
+
+function updateSaleTotal() {
+  const subtotal = saleCart.reduce((sum, item) => sum + item.line_total, 0);
+  const discount = Math.max(0, Number(document.getElementById("saleDiscount").value) || 0);
+  const total = Math.max(0, subtotal - discount);
+
+  document.getElementById("saleTotal").value = total.toFixed(2);
+}
+
+/* SALES HISTORY */
+
+async function loadSalesHistory() {
+  const list = document.getElementById("salesHistoryList");
+
+  const { data, error } = await db
+    .from("sales")
+    .select("id, invoice_no, sale_date, customer_id, total")
+    .order("sale_date", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    list.innerHTML = `<tr><td colspan="4">${error.message}</td></tr>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.innerHTML = '<tr><td colspan="4">No sales found.</td></tr>';
+    return;
+  }
+
+  list.innerHTML = data.map(sale => {
+    const customer = saleCustomers.find(c => c.id === sale.customer_id);
+    const customerName = customer ? customer.name : "Walk-in Customer";
+
+    return `
+      <tr>
+        <td>${sale.invoice_no || "-"}</td>
+        <td>${sale.sale_date ? new Date(sale.sale_date).toLocaleDateString() : "-"}</td>
+        <td>${customerName}</td>
+        <td>PKR ${Number(sale.total).toFixed(2)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/* UPDATE BILL WHEN DISCOUNT CHANGES */
+
+document.getElementById("saleDiscount").addEventListener("input", updateSaleTotal); 
+/* MEHKA GARMENTS - SAVE SALE */
+
+const saleProductSelect = document.getElementById("saleProduct");
+
+saleProductSelect.addEventListener("change", function() {
+  const product = saleProducts.find(p => p.id === this.value);
+
+  if (product) {
+    document.getElementById("salePrice").value = product.sale_price;
+  }
+});
+
+document.getElementById("saleForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const button = document.getElementById("saveSaleBtn");
+  const message = document.getElementById("saleMessage");
+
+  if (saleCart.length === 0) {
+    message.textContent = "Please add products to the bill.";
+    return;
+  }
+
+  const discount = Number(document.getElementById("saleDiscount").value) || 0;
+  const paid = Number(document.getElementById("salePaid").value) || 0;
+  const total = Number(document.getElementById("saleTotal").value) || 0;
+
+  if (discount < 0 || paid < 0 || paid > total) {
+    message.textContent = "Please check discount and paid amount.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving Sale...";
+  message.textContent = "Please wait...";
+
+  try {
+    const customerId = document.getElementById("saleCustomer").value || null;
+
+    const { data, error } = await db.rpc("create_mehka_sale", {
+      p_customer_id: customerId,
+      p_invoice_no: document.getElementById("saleInvoice").value,
+      p_discount: discount,
+      p_paid_amount: paid,
+      p_payment_method: document.getElementById("salePaymentMethod").value,
+      p_notes: document.getElementById("saleNotes").value,
+      p_items: saleCart.map(item => ({
+        product_id: item.product_id,
+        quantity: item.quantity,
+        unit_price: item.unit_price
+      }))
+    });
+
+    if (error) throw error;
+
+    message.textContent = "Sale saved successfully! Invoice ID: " + data;
+
+    saleCart = [];
+    renderSaleItems();
+
+    document.getElementById("saleDiscount").value = 0;
+    document.getElementById("salePaid").value = 0;
+    document.getElementById("saleNotes").value = "";
+
+    await loadSalesModule();
+
+  } catch (error) {
+    message.textContent = "Sale not saved: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Sale & Invoice";
+  }
+});
 </script>
 
 </body>
