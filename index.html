@@ -1875,6 +1875,110 @@ async function loadCustomers() {
     </tr>
   `).join("");
 }
+ // CUSTOMER UDHAR RECOVERY
+
+async function loadRecoveryCustomers() {
+  const select = document.getElementById("recoveryCustomer");
+
+  const { data, error } = await db
+    .from("customers")
+    .select("id,name")
+    .order("name");
+
+  if (error) {
+    select.innerHTML = '<option value="">Error loading customers</option>';
+    return;
+  }
+
+  select.innerHTML = '<option value="">Select Customer</option>';
+
+  (data || []).forEach(customer => {
+    select.innerHTML += `<option value="${customer.id}">${customer.name}</option>`;
+  });
+}
+
+async function loadRecoverySales() {
+  const customerId = document.getElementById("recoveryCustomer").value;
+  const saleSelect = document.getElementById("recoverySale");
+  const balanceText = document.getElementById("recoveryBalance");
+  const history = document.getElementById("recoveryHistory");
+
+  saleSelect.innerHTML = '<option value="">Select Invoice</option>';
+  balanceText.textContent = "PKR 0.00";
+  history.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
+
+  if (!customerId) {
+    history.innerHTML = '<tr><td colspan="4">Select a customer.</td></tr>';
+    return;
+  }
+
+  const { data: sales, error } = await db
+    .from("sales")
+    .select("id,invoice_no,sale_date,total")
+    .eq("customer_id", customerId)
+    .order("sale_date", { ascending: false });
+
+  if (error) {
+    history.innerHTML = `<tr><td colspan="4">${error.message}</td></tr>`;
+    return;
+  }
+
+  const { data: payments, error: paymentError } = await db
+    .from("customer_payments")
+    .select("sale_id,amount,payment_date,payment_method")
+    .eq("customer_id", customerId);
+
+  if (paymentError) {
+    history.innerHTML = `<tr><td colspan="4">${paymentError.message}</td></tr>`;
+    return;
+  }
+
+  let totalDue = 0;
+
+  (sales || []).forEach(sale => {
+    const paid = (payments || [])
+      .filter(payment => payment.sale_id === sale.id)
+      .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+
+    const due = Math.max(0, Number(sale.total || 0) - paid);
+
+    if (due > 0) {
+      totalDue += due;
+      saleSelect.innerHTML += `
+        <option value="${sale.id}" data-due="${due}">
+          ${sale.invoice_no || "Invoice"} — Due PKR ${due.toFixed(2)}
+        </option>
+      `;
+    }
+  });
+
+  balanceText.textContent = "PKR " + totalDue.toFixed(2);
+
+  if (!payments || payments.length === 0) {
+    history.innerHTML = '<tr><td colspan="4">No payments received yet.</td></tr>';
+  } else {
+    history.innerHTML = payments.map(payment => {
+      const sale = (sales || []).find(item => item.id === payment.sale_id);
+
+      return `
+        <tr>
+          <td>${payment.payment_date ? new Date(payment.payment_date).toLocaleDateString() : ""}</td>
+          <td>${sale?.invoice_no || "Invoice"}</td>
+          <td>PKR ${Number(payment.amount).toFixed(2)}</td>
+          <td>${payment.payment_method || ""}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+}
+
+document.getElementById("recoveryCustomer").addEventListener("change", loadRecoverySales);
+
+document.getElementById("recoverySale").addEventListener("change", function() {
+  const option = this.options[this.selectedIndex];
+  document.getElementById("recoveryAmount").value = "";
+  document.getElementById("recoveryAmount").max = option.dataset.due || "";
+});
 
 document.getElementById("customerForm").addEventListener("submit", async function(e) {
   e.preventDefault();
