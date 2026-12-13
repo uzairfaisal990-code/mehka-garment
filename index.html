@@ -1979,6 +1979,59 @@ document.getElementById("recoverySale").addEventListener("change", function() {
   document.getElementById("recoveryAmount").value = "";
   document.getElementById("recoveryAmount").max = option.dataset.due || "";
 });
+ document.getElementById("recoveryForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("recoveryMessage");
+  const customerId = document.getElementById("recoveryCustomer").value;
+  const saleId = document.getElementById("recoverySale").value;
+  const amount = Number(document.getElementById("recoveryAmount").value);
+  const method = document.getElementById("recoveryMethod").value;
+  const notes = document.getElementById("recoveryNotes").value.trim();
+
+  if (!customerId || !saleId) {
+    message.textContent = "Please select customer and invoice.";
+    return;
+  }
+
+  const selectedOption = document.getElementById("recoverySale").selectedOptions[0];
+  const remainingDue = Number(selectedOption.dataset.due || 0);
+
+  if (amount <= 0 || amount > remainingDue) {
+    message.textContent = "Payment amount cannot exceed remaining due.";
+    return;
+  }
+
+  message.textContent = "Saving payment...";
+
+  const { data: userData, error: userError } = await db.auth.getUser();
+
+  if (userError || !userData.user) {
+    message.textContent = "Please login first.";
+    return;
+  }
+
+  const { error } = await db.from("customer_payments").insert({
+    owner_id: userData.user.id,
+    sale_id: saleId,
+    customer_id: customerId,
+    amount: amount,
+    payment_method: method,
+    payment_date: new Date().toISOString(),
+    notes: notes
+  });
+
+  if (error) {
+    message.textContent = "Payment Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "Payment received successfully!";
+
+  this.reset();
+
+  await loadRecoverySales();
+});
 
 document.getElementById("customerForm").addEventListener("submit", async function(e) {
   e.preventDefault();
