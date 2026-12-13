@@ -2071,6 +2071,7 @@ async function loadPurchasesModule() {
   const productSelect = document.getElementById("purchaseProduct");
   const purchasesList = document.getElementById("purchasesList");
 
+  // Load suppliers
   const { data: suppliers, error: supplierError } = await db
     .from("suppliers")
     .select("id,name")
@@ -2083,11 +2084,12 @@ async function loadPurchasesModule() {
 
   supplierSelect.innerHTML = '<option value="">Select Supplier</option>';
 
-  suppliers.forEach(supplier => {
+  (suppliers || []).forEach(supplier => {
     supplierSelect.innerHTML +=
       `<option value="${supplier.id}">${supplier.name}</option>`;
   });
 
+  // Load products
   const { data: products, error: productError } = await db
     .from("products")
     .select("id,name,cost_price,stock_qty")
@@ -2101,16 +2103,17 @@ async function loadPurchasesModule() {
 
   productSelect.innerHTML = '<option value="">Select Product</option>';
 
-  products.forEach(product => {
+  (products || []).forEach(product => {
     productSelect.innerHTML +=
       `<option value="${product.id}" data-price="${product.cost_price || 0}">
         ${product.name} (Stock: ${product.stock_qty})
       </option>`;
   });
 
+  // Load purchases
   const { data: purchases, error: purchaseError } = await db
     .from("purchases")
-    .select("id,invoice_no,purchase_date,total")
+    .select("id,supplier_id,invoice_no,purchase_date,total")
     .order("purchase_date", { ascending: false });
 
   if (purchaseError) {
@@ -2125,19 +2128,49 @@ async function loadPurchasesModule() {
     return;
   }
 
-  purchasesList.innerHTML = purchases.map(purchase => `
-    <tr>
-      <td>${purchase.purchase_date
-        ? new Date(purchase.purchase_date).toLocaleDateString()
-        : ""}</td>
-      <td>${purchase.invoice_no || ""}</td>
-      <td>Saved purchase</td>
-      <td>-</td>
-      <td>PKR ${Number(purchase.total || 0).toFixed(2)}</td>
-    </tr>
-  `).join("");
-}
+  // Load purchase items
+  const purchaseIds = purchases.map(p => p.id);
 
+  const { data: items, error: itemsError } = await db
+    .from("purchase_items")
+    .select("purchase_id,product_name,quantity")
+    .in("purchase_id", purchaseIds);
+
+  if (itemsError) {
+    purchasesList.innerHTML =
+      `<tr><td colspan="5">Items loading error: ${itemsError.message}</td></tr>`;
+    return;
+  }
+
+  // Display purchase history
+  purchasesList.innerHTML = purchases.map(purchase => {
+    const supplier = (suppliers || []).find(
+      s => s.id === purchase.supplier_id
+    );
+
+    const purchaseItems = (items || []).filter(
+      item => item.purchase_id === purchase.id
+    );
+
+    const itemNames = purchaseItems.length
+      ? purchaseItems.map(item =>
+          `${item.product_name || "Product"} (Qty: ${item.quantity})`
+        ).join("<br>")
+      : "-";
+
+    return `
+      <tr>
+        <td>${purchase.purchase_date
+          ? new Date(purchase.purchase_date).toLocaleDateString()
+          : ""}</td>
+        <td>${purchase.invoice_no || ""}</td>
+        <td>${supplier ? supplier.name : "Unknown Supplier"}</td>
+        <td>${itemNames}</td>
+        <td>PKR ${Number(purchase.total || 0).toFixed(2)}</td>
+      </tr>
+    `;
+  }).join("");
+}
 
 // SAVE SUPPLIER
 
