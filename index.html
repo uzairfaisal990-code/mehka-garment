@@ -2398,9 +2398,9 @@ async function loadCashModule() {
     const rows = data || [];
 
     rows.forEach(item => {
-      if (item.transaction_type === "Cash In") {
+     if (item.transaction_type === "Income") {
         totalIn += Number(item.amount || 0);
-      } else if (item.transaction_type === "Cash Out") {
+     } else if (item.transaction_type === "Expense") {
         totalOut += Number(item.amount || 0);
       }
     });
