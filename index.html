@@ -106,6 +106,13 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 <section id="mensModule" class="module hidden">
 
 <h2>Mens Department</h2>
+<div class="mens-panel">
+<h3>Import Confirmed Mens Product Variety</h3>
+<p>Yeh button confirmed Mens product master names ko ek saath add karega. Existing same-name Mens products skip honge. Sizes/colours ko alag variants ke taur par neeche add karein; har variant ka barcode automatic banega. Deleted items import nahi honge.</p>
+<button type="button" id="mensBulkImportBtn" onclick="importMensMasterCatalog()">Import Mens Variety List</button>
+<p id="mensBulkImportMessage" class="mens-message"></p>
+</div>
+<p>Barcode system ke liye pehli dafa Supabase mein product_variants.barcode column setup karna zaroori hai.</p>
 
 <div class="mens-panel">
 <h3>Add New Mens Product + First Variant</h3>
@@ -195,7 +202,19 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 
 <div class="mens-panel">
 <h3>Mens Variant Inventory</h3>
-<p>Har size/colour variant ka alag SKU, cost, sale price aur stock record hota hai. Barcode column tab tak blank rahega jab tak database mein barcode column add na ho.</p>
+<p>Har size/colour variant ka apna SKU aur unique barcode hota hai. Pehle neeche diya gaya SQL migration Supabase SQL Editor mein ek martaba run karein.</p>
+<div class="mens-fields">
+  <div><label>Product</label><select id="newVariantProduct"></select></div>
+  <div><label>Size</label><input id="newVariantSize" placeholder="29 / S / XL / One Size"></div>
+  <div><label>Colour</label><input id="newVariantColor" placeholder="Black / Navy Blue"></div>
+  <div><label>Variant SKU</label><input id="newVariantSku" placeholder="Auto generate hoga agar blank chhorein"></div>
+  <div><label>Cost Price (PKR)</label><input id="newVariantCost" type="number" min="0" step="0.01"></div>
+  <div><label>Sale Price (PKR)</label><input id="newVariantSale" type="number" min="0" step="0.01"></div>
+  <div><label>Opening Stock</label><input id="newVariantStock" type="number" min="0" step="1" value="0"></div>
+  <div><label>Minimum Stock</label><input id="newVariantMin" type="number" min="0" step="1" value="2"></div>
+</div>
+<button type="button" onclick="addMensVariant()">Add Variant + Generate Barcode</button>
+<button type="button" onclick="copyBarcodeMigration()">Copy Database Setup SQL</button>
 <button type="button" onclick="loadMensVariants()">Refresh Variants</button>
 <div class="table-wrap">
 <table>
@@ -448,6 +467,10 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
       <select id="saleProduct" required style="width:100%;padding:12px;margin:7px 0;border:1px solid #d7dce5;border-radius:8px">
         <option value="">Select Product</option>
       </select>
+
+      <label>Scan Barcode (scanner ya manually enter)</label>
+      <input id="saleBarcodeInput" placeholder="Barcode scan karein, phir Enter dabayein" autocomplete="off">
+      <small>Barcode scan hone par matching variant automatically select hoga.</small>
 
       <label>Quantity *</label>
       <input id="saleQuantity" type="number" min="1" step="1" value="1" required>
@@ -1202,16 +1225,112 @@ async function loadMensVariants() {
     if(!userData.user) throw new Error("Please login again.");
     const productIds=mensProductsCache.map(p=>p.id);
     if(!productIds.length){ mensVariantsCache=[]; list.innerHTML='<tr><td colspan="8">No Mens products found.</td></tr>'; return; }
-    const {data,error}=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,min_stock,active").eq("owner_id",userData.user.id).in("product_id",productIds).order("sku");
+    const {data,error}=await db.from("product_variants").select("id,product_id,sku,barcode,size,color,cost_price,sale_price,stock_qty,min_stock,active").eq("owner_id",userData.user.id).in("product_id",productIds).order("sku");
     if(error) throw error;
     mensVariantsCache=data||[];
+    const variantProductSelect=document.getElementById("newVariantProduct");
+    if(variantProductSelect){variantProductSelect.innerHTML='<option value="">Select Mens Product</option>'+mensProductsCache.map(p=>`<option value="${p.id}">${mensEscape(p.brand||'')} ${mensEscape(p.name)}</option>`).join('');}
     const byId=new Map(mensProductsCache.map(p=>[String(p.id),p]));
     list.innerHTML=mensVariantsCache.length?mensVariantsCache.map(v=>{
       const p=byId.get(String(v.product_id));
-      return `<tr><td>${mensEscape(p?.name||"-")}</td><td>${mensEscape(v.sku||"-")}</td><td>-</td><td>${mensEscape(v.size||"-")}</td><td>${mensEscape(v.color||"-")}</td><td>PKR ${Number(v.cost_price||0).toLocaleString()}</td><td>PKR ${Number(v.sale_price||0).toLocaleString()}</td><td>${Number(v.stock_qty||0)}</td></tr>`;
+      return `<tr><td>${mensEscape(p?.name||"-")}</td><td>${mensEscape(v.sku||"-")}</td><td>${mensEscape(v.barcode||"-")}</td><td>${mensEscape(v.size||"-")}</td><td>${mensEscape(v.color||"-")}</td><td>PKR ${Number(v.cost_price||0).toLocaleString()}</td><td>PKR ${Number(v.sale_price||0).toLocaleString()}</td><td>${Number(v.stock_qty||0)}</td></tr>`;
     }).join(""):'<tr><td colspan="8">No Mens variants found.</td></tr>';
   } catch(error){ list.innerHTML='<tr><td colspan="8">Could not load variants.</td></tr>'; if(message) message.textContent="Variant table error: "+error.message; }
 }
+
+/* CONFIRMED MENS MASTER CATALOG IMPORT - no deleted products */
+const MEHKA_MENS_MASTER = [
+ {brand:'TURBO',name:'Turbo Jeans',category:'Jeans',cost:1300},
+ {brand:'HANDMADE',name:'Handmade Blasted Design Jeans',category:'Jeans',cost:950},
+ {brand:'POLO',name:'Polo Jeans',category:'Jeans',cost:850},
+ {brand:'',name:'Simple Cotton Pant',category:'Cotton Pants',cost:850},
+ {brand:'REVOLT',name:'REVOLT Cotton Pant',category:'Cotton Pants',cost:1450},
+ {brand:'',name:'China Dress Pant',category:'Cotton Pants',cost:1450},
+ {brand:'BENCH',name:'BENCH Formal Shirt',category:'Formal Shirts',cost:850},
+ {brand:'ZANGLER',name:'ZANGLER Formal Shirt',category:'Formal Shirts',cost:1100},
+ {brand:'ZARA MAN',name:'ZARA MAN Formal Shirt',category:'Formal Shirts',cost:1150},
+ {brand:'POLO',name:'Simple Polo T-Shirt',category:'T-Shirts',cost:500},
+ {brand:'POLO',name:'Simple Colour Polo T-Shirt',category:'T-Shirts',cost:650},
+ {brand:'',name:'Printed T-Shirt',category:'T-Shirts',cost:550},
+ {brand:'ZARA MAN',name:'Zara Check T-Shirt',category:'T-Shirts',cost:1150},
+ {brand:'BABA',name:'Baba Casual T-Shirt',category:'T-Shirts',cost:400},
+ {brand:'BABA',name:'Baba Fancy T-Shirt',category:'T-Shirts',cost:600},
+ {brand:'BENCH',name:'BENCH Stretchable T-Shirt',category:'T-Shirts',cost:1100},
+ {brand:'BENCH',name:'BENCH Baggy Lining T-Shirt',category:'T-Shirts',cost:1100},
+ {brand:'BENCH',name:'BENCH Baggy Print T-Shirt',category:'T-Shirts',cost:1100},
+ {brand:'BENCH',name:'BENCH Simple T-Shirt',category:'T-Shirts',cost:1100},
+ {brand:'IMPORTED CHINA',name:'China Jumper Design 1',category:'Jumpers',cost:1400},
+ {brand:'IMPORTED CHINA',name:'China Jumper Design 2',category:'Jumpers',cost:1400},
+ {brand:'POLO',name:'Casual Polo Trouser',category:'Trousers',cost:850},
+ {brand:'POLO',name:'Casual Polo Trouser Oversized',category:'Trousers',cost:950},
+ {brand:'',name:'Other Trouser Varieties',category:'Trousers',cost:1200},
+ {brand:'',name:'Mens Shorts',category:'Shorts',cost:650},
+ {brand:'',name:'Mens Shorts Oversized',category:'Shorts',cost:750},
+ {brand:'JSG',name:'JSG Imported Pants',category:'JSG Imported Pants',cost:0},
+ {brand:'SILVER',name:'Silver Pants',category:'Silver Pants',cost:0},
+ {brand:'',name:'Mens Leather Belt',category:'Accessories',cost:550},
+ {brand:'',name:'Mens Elastic Belt',category:'Accessories',cost:550},
+ {brand:'',name:'Mens Fancy Belt',category:'Accessories',cost:550},
+ {brand:'',name:'Mens Underwear',category:'Accessories',cost:250}
+];
+async function importMensMasterCatalog(){
+ const out=document.getElementById('mensBulkImportMessage'),btn=document.getElementById('mensBulkImportBtn');
+ btn.disabled=true; if(out)out.textContent='Importing confirmed Mens product names...';
+ try{
+  const {data:u,error:ue}=await db.auth.getUser();if(ue)throw ue;if(!u.user)throw new Error('Please login again.');
+  const {data:existing,error:le}=await db.from('products').select('name').eq('owner_id',u.user.id).eq('department','Mens');if(le)throw le;
+  const known=new Set((existing||[]).map(x=>String(x.name||'').trim().toLowerCase()));
+  const rows=MEHKA_MENS_MASTER.filter(x=>!known.has(x.name.toLowerCase())).map(x=>({owner_id:u.user.id,name:x.name,department:'Mens',category:x.category,brand:x.brand||null,cost_price:x.cost,sale_price:0,stock_qty:0,min_stock:0,active:true}));
+  if(!rows.length){if(out)out.textContent='All listed Mens products already exist. No duplicates added.';return;}
+  const {error}=await db.from('products').insert(rows);if(error)throw error;
+  if(out){out.style.color='green';out.textContent=rows.length+' Mens product varieties imported. JSG/Silver purchase costs and all sale prices remain 0 where not confirmed; update them before sales.';}
+  await loadMensProducts();
+ }catch(e){if(out){out.style.color='#b42318';out.textContent='Import error: '+e.message;}}
+ finally{btn.disabled=false;}
+}
+
+/* BARCODE SUPPORT: EAN-13 style numeric barcode + scanner lookup */
+function generateUniqueBarcode(){
+  const base=String(Date.now()).slice(-8)+String(Math.floor(Math.random()*10000)).padStart(4,'0');
+  let sum=0; for(let i=0;i<12;i++) sum+=Number(base[i])*(i%2===0?1:3);
+  return base+String((10-(sum%10))%10);
+}
+const BARCODE_MIGRATION_SQL = `alter table public.product_variants add column if not exists barcode text;\ncreate unique index if not exists product_variants_barcode_unique on public.product_variants(barcode) where barcode is not null;\n`;
+function copyBarcodeMigration(){
+  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(BARCODE_MIGRATION_SQL).then(()=>alert('SQL copied. Supabase SQL Editor mein paste karke Run karein.')).catch(()=>prompt('Copy this SQL:',BARCODE_MIGRATION_SQL));}
+  else prompt('Copy this SQL:',BARCODE_MIGRATION_SQL);
+}
+async function addMensVariant(){
+  const msg=document.getElementById('mensVariantMessage');
+  try{
+    const {data:u,error:ue}=await db.auth.getUser(); if(ue)throw ue; if(!u.user)throw new Error('Please login again.');
+    const productId=document.getElementById('newVariantProduct').value; if(!productId)throw new Error('Select product first.');
+    const size=document.getElementById('newVariantSize').value.trim()||null;
+    const color=document.getElementById('newVariantColor').value.trim()||null;
+    const cost=Number(document.getElementById('newVariantCost').value), sale=Number(document.getElementById('newVariantSale').value);
+    const stock=Number(document.getElementById('newVariantStock').value||0), min=Number(document.getElementById('newVariantMin').value||0);
+    if(!Number.isFinite(cost)||!Number.isFinite(sale)||cost<0||sale<0||stock<0||min<0)throw new Error('Prices/stock check karein.');
+    const skuInput=document.getElementById('newVariantSku').value.trim();
+    const sku=skuInput||('MV-'+productId.slice(0,6).toUpperCase()+'-'+(size||'NA').replace(/[^A-Z0-9]/gi,'').toUpperCase()+'-'+(color||'NA').replace(/[^A-Z0-9]/gi,'').toUpperCase()+'-'+Date.now().toString().slice(-5));
+    const barcode=generateUniqueBarcode();
+    const {error}=await db.from('product_variants').insert({owner_id:u.user.id,product_id:productId,sku,barcode,size,color,cost_price:cost,sale_price:sale,stock_qty:stock,min_stock:min,active:true});
+    if(error)throw error;
+    if(msg){msg.style.color='green';msg.textContent='Variant saved. Barcode: '+barcode;}
+    ['newVariantSize','newVariantColor','newVariantSku','newVariantCost','newVariantSale'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('newVariantStock').value='0'; document.getElementById('newVariantMin').value='2';
+    await loadMensVariants();
+  }catch(e){if(msg){msg.style.color='#b42318';msg.textContent='Variant save error: '+e.message;}else alert(e.message);}
+}
+function findSaleBarcode(){
+  const input=document.getElementById('saleBarcodeInput'); if(!input)return;
+  const code=input.value.trim(); if(!code)return;
+  const idx=saleProducts.findIndex(p=>p.barcode&&String(p.barcode)===code);
+  if(idx<0){alert('Barcode nahi mila. Mens Variants refresh karein aur database setup check karein.');input.select();return;}
+  document.getElementById('saleProduct').value=String(idx);
+  const product=saleProducts[idx]; document.getElementById('salePrice').value=product.sale_price;
+  document.getElementById('saleQuantity').focus(); input.value='';
+}
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('saleBarcodeInput');if(b)b.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();findSaleBarcode();}});});
 
 /* SAVE MENS PRODUCT AND ITS FIRST VARIANT */
 document.getElementById("mensProductForm").addEventListener("submit", async function(event) {
@@ -1250,7 +1369,7 @@ document.getElementById("mensProductForm").addEventListener("submit", async func
     if (createError) throw createError;
     const variantSku = product.sku || ("M-" + created.id.slice(0,8).toUpperCase() + "-" + (product.size || "NA").replace(/[^A-Z0-9]/gi,"").toUpperCase() + "-" + (product.color || "NA").replace(/[^A-Z0-9]/gi,"").toUpperCase());
     const variant = {
-      owner_id:userData.user.id, product_id:created.id, sku:variantSku,
+      owner_id:userData.user.id, product_id:created.id, sku:variantSku, barcode:generateUniqueBarcode(),
       size:product.size, color:product.color, cost_price:product.cost_price,
       sale_price:product.sale_price, stock_qty:openingStock, min_stock:minStock, active:true
     };
@@ -1599,9 +1718,9 @@ async function loadSalesModule(){
  if(productError){if(message)message.textContent="Products error: "+productError.message;return;}
  const ids=(products||[]).map(p=>p.id);
  let variants=[];
- if(ids.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).in("product_id",ids).eq("active",true);if(vr.error){if(message)message.textContent="Variants error: "+vr.error.message;return;}variants=vr.data||[];}
+ if(ids.length){const vr=await db.from("product_variants").select("id,product_id,sku,barcode,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).in("product_id",ids).eq("active",true);if(vr.error){if(message)message.textContent="Variants error: "+vr.error.message;return;}variants=vr.data||[];}
  const hasVariant=new Set(variants.map(v=>String(v.product_id)));
- saleProducts=variants.filter(v=>Number(v.stock_qty)>0).map(v=>{const p=products.find(x=>x.id===v.product_id)||{};return {id:p.id,variant_id:v.id,name:p.name,department:p.department,sku:v.sku,size:v.size,color:v.color,cost_price:Number(v.cost_price||0),sale_price:Number(v.sale_price||0),stock_qty:Number(v.stock_qty||0)};});
+ saleProducts=variants.filter(v=>Number(v.stock_qty)>0).map(v=>{const p=products.find(x=>x.id===v.product_id)||{};return {id:p.id,variant_id:v.id,name:p.name,department:p.department,sku:v.sku,barcode:v.barcode,size:v.size,color:v.color,cost_price:Number(v.cost_price||0),sale_price:Number(v.sale_price||0),stock_qty:Number(v.stock_qty||0)};});
  (products||[]).filter(p=>!hasVariant.has(String(p.id))&&Number(p.stock_qty)>0).forEach(p=>saleProducts.push({...p,variant_id:null}));
  const {data:customers,error:customerError}=await db.from("customers").select("id,name,phone").order("name");
  if(customerError){if(message)message.textContent="Customers error: "+customerError.message;return;} saleCustomers=customers||[];
@@ -2034,7 +2153,7 @@ async function loadPurchasesModule() {
 
   const productIds=(products||[]).map(p=>p.id);
   let variants=[];
-  if(productIds.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").in("product_id",productIds).eq("active",true);if(vr.error){alert("Variant loading error: "+vr.error.message);return;}variants=vr.data||[];}
+  if(productIds.length){const vr=await db.from("product_variants").select("id,product_id,sku,barcode,size,color,cost_price,sale_price,stock_qty,active").in("product_id",productIds).eq("active",true);if(vr.error){alert("Variant loading error: "+vr.error.message);return;}variants=vr.data||[];}
   const withVariants=new Set(variants.map(v=>String(v.product_id)));
   purchaseChoices=variants.map(v=>{const p=products.find(x=>x.id===v.product_id)||{};return {product_id:p.id,variant_id:v.id,name:p.name,sku:v.sku,size:v.size,color:v.color,cost_price:Number(v.cost_price||0),stock_qty:Number(v.stock_qty||0)};});
   (products||[]).filter(p=>!withVariants.has(String(p.id))).forEach(p=>purchaseChoices.push({product_id:p.id,variant_id:null,name:p.name,cost_price:Number(p.cost_price||0),stock_qty:Number(p.stock_qty||0)}));
