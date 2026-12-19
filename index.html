@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -41,6 +40,64 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
  .mens-fields{grid-template-columns:1fr}
  .panel{padding:15px}
 }
+
+/* ===== MEHKA VIP DESIGN SYSTEM (visual-only layer; existing business logic preserved) ===== */
+:root{
+  --mh-bg:#080d18;--mh-panel:#111b2d;--mh-panel2:#16243a;--mh-line:rgba(157,180,220,.16);
+  --mh-text:#edf3ff;--mh-muted:#9eacc5;--mh-gold:#e6c477;--mh-blue:#48b8ff;
+  --mh-glow:0 0 22px rgba(72,184,255,.14),0 12px 34px rgba(0,0,0,.25);
+}
+html{scroll-behavior:smooth}
+body{font-family:Inter,"Segoe UI",Arial,sans-serif!important;background:radial-gradient(ellipse at 15% 0%,#172b49 0%,transparent 42%),radial-gradient(ellipse at 95% 10%,#17213d 0%,transparent 35%),var(--mh-bg)!important;color:var(--mh-text)!important;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(135deg,rgba(230,196,119,.025),transparent 45%,rgba(72,184,255,.035))}
+header{background:linear-gradient(110deg,#111a2c 0%,#172b49 55%,#1b2340 100%)!important;border-bottom:1px solid rgba(230,196,119,.35);padding:23px clamp(16px,4vw,48px)!important;box-shadow:0 12px 36px #0006;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:340px;height:340px;right:-100px;top:-210px;border:1px solid rgba(230,196,119,.22);border-radius:50%;box-shadow:0 0 0 28px rgba(230,196,119,.025),0 0 0 58px rgba(230,196,119,.02)}
+header h1{font-size:clamp(25px,3vw,36px)!important;letter-spacing:3px;color:#f4d994;text-shadow:0 0 18px #e6c47755}
+header p{color:#b9c8e0!important;letter-spacing:.5px}
+main{max-width:1500px!important;margin:22px auto!important;padding:clamp(12px,2.4vw,30px)!important}
+.panel,.mens-panel,.card{background:linear-gradient(145deg,rgba(22,36,58,.96),rgba(13,23,39,.97))!important;color:var(--mh-text)!important;border:1px solid var(--mh-line)!important;border-radius:18px!important;box-shadow:var(--mh-glow)!important}
+.panel,.mens-panel{padding:clamp(16px,2vw,26px)!important;margin-bottom:18px!important}
+.card{position:relative;overflow:hidden;padding:22px!important;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(var(--mh-gold),var(--mh-blue));opacity:.9}
+.card:after{content:"";position:absolute;width:120px;height:120px;right:-55px;top:-60px;border-radius:50%;background:radial-gradient(circle,rgba(72,184,255,.14),transparent 70%)}
+.card:hover{transform:translateY(-4px);border-color:rgba(72,184,255,.5)!important;box-shadow:0 0 25px rgba(72,184,255,.18),0 16px 36px #0005!important}
+.card h3{color:#aebdd5!important;text-transform:uppercase;letter-spacing:1.1px;font-size:11px!important}
+.card p{color:#f5d991!important;font-size:clamp(21px,2.2vw,29px)!important;text-shadow:0 0 15px rgba(230,196,119,.15)}
+h2{color:#f3d58f;letter-spacing:.3px}
+h3{color:#dce8fb}
+p,label,small{color:#b7c5dc}
+nav{position:sticky;top:8px;z-index:20;gap:9px!important;padding:10px!important;margin:16px 0 22px!important;background:rgba(7,13,24,.82);backdrop-filter:blur(16px);border:1px solid var(--mh-line);border-radius:16px;box-shadow:0 10px 30px #0005}
+button{background:linear-gradient(120deg,#193b5d,#17628b)!important;color:#f5f8ff!important;border:1px solid rgba(93,190,255,.35)!important;border-radius:10px!important;padding:11px 17px!important;font-weight:650!important;letter-spacing:.2px;box-shadow:0 5px 15px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.08);transition:all .2s ease!important}
+button:hover{transform:translateY(-2px);border-color:#e6c477!important;box-shadow:0 0 8px rgba(72,184,255,.5),0 0 22px rgba(72,184,255,.22),0 8px 20px #0005!important}
+button:active{transform:translateY(0) scale(.98);box-shadow:0 0 16px rgba(230,196,119,.45)!important}
+nav button{background:rgba(26,43,68,.9)!important;color:#cbd8ed!important;border:1px solid rgba(157,180,220,.17)!important}
+nav button.active{background:linear-gradient(115deg,#785d2b,#b58d48)!important;color:#fff!important;border-color:#f2d38e!important;box-shadow:0 0 10px rgba(230,196,119,.45),0 0 24px rgba(230,196,119,.2)!important}
+input,select,textarea{background:#0b1423!important;color:#eef4ff!important;border:1px solid #344760!important;border-radius:10px!important;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--mh-blue)!important;box-shadow:0 0 0 3px rgba(72,184,255,.13),0 0 16px rgba(72,184,255,.12)!important}
+input::placeholder,textarea::placeholder{color:#71829e!important}
+table{border-collapse:separate!important;border-spacing:0!important;overflow:hidden;border:1px solid var(--mh-line);border-radius:12px}
+th{background:#1b2c46!important;color:#f0d28d!important;text-transform:uppercase;font-size:11px;letter-spacing:.8px}
+td{background:rgba(13,23,39,.72);color:#d7e2f4;border-bottom:1px solid rgba(157,180,220,.1)!important}
+tr:hover td{background:rgba(39,68,101,.5)}
+.hidden{display:none!important}
+#message,.mens-message{color:#ff9c9c}
+#login{max-width:520px;margin:8vh auto;padding:32px!important}
+#login h2{font-size:27px}
+#login button{min-width:130px}
+#dashboardModule>.cards{margin:12px 0 20px}
+#dashboardModule .panel{margin-top:18px}
+.table-wrap{border-radius:12px}
+#vipHero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:190px;padding:clamp(22px,4vw,42px);margin:4px 0 20px;border-radius:22px;border:1px solid rgba(230,196,119,.35);background:radial-gradient(circle at 82% 35%,rgba(72,184,255,.23),transparent 27%),linear-gradient(115deg,#111b2d 0%,#1b3150 54%,#262542 100%);box-shadow:0 18px 45px #0006,inset 0 1px rgba(255,255,255,.08)}
+#vipHero:after{content:"";position:absolute;width:250px;height:250px;right:5%;top:-90px;border:1px solid rgba(230,196,119,.28);border-radius:50%;box-shadow:0 0 0 22px rgba(230,196,119,.035),0 0 0 48px rgba(72,184,255,.035),inset 0 0 45px rgba(72,184,255,.08)}
+#vipHero .hero-copy{position:relative;z-index:1;max-width:680px}
+#vipHero .eyebrow{color:#e8c77f;text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:800}
+#vipHero h2{font-size:clamp(26px,4vw,42px);margin:10px 0;color:#fff;letter-spacing:1px;text-shadow:0 0 20px #e6c47735}
+#vipHero p{font-size:14px;line-height:1.7;color:#c1d0e5;margin:0}
+#vipHero .hero-mark{position:relative;z-index:1;flex:0 0 auto;width:116px;height:116px;border-radius:28px;display:grid;place-items:center;border:1px solid rgba(230,196,119,.5);background:linear-gradient(145deg,rgba(230,196,119,.15),rgba(72,184,255,.1));color:#f1d28c;font-size:36px;font-weight:900;letter-spacing:2px;transform:rotate(6deg);box-shadow:0 0 34px rgba(230,196,119,.12),inset 0 0 25px rgba(255,255,255,.05)}
+.module>h2{padding:10px 0 14px;border-bottom:1px solid var(--mh-line)}
+@media(max-width:680px){#vipHero{min-height:0;align-items:flex-start}#vipHero .hero-mark{width:72px;height:72px;font-size:23px;border-radius:20px}nav{position:relative;top:auto}nav button{flex:1 1 125px}th,td{padding:9px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style>
 </head>
 
@@ -66,10 +123,14 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 <!-- MAIN APPLICATION -->
 <section id="dashboard" class="hidden">
 
-<div class="panel">
-<h2>MEHKA Garments Dashboard</h2>
-<p>Welcome to your business management system.</p>
-<button onclick="logoutUser()">Logout</button>
+<div id="vipHero">
+  <div class="hero-copy">
+    <div class="eyebrow">Premium Garment Management Suite</div>
+    <h2>MEHKA <span style="color:#e6c477">GARMENTS</span></h2>
+    <p>One elegant workspace for your catalogue, retail sales, inventory, suppliers and business performance.</p>
+    <div style="margin-top:18px"><button onclick="logoutUser()">Logout Securely</button></div>
+  </div>
+  <div class="hero-mark" aria-label="MEHKA brand mark">M</div>
 </div>
 
 <!-- NAVIGATION -->
@@ -3063,6 +3124,7 @@ async function loadBabyProducts(){
  const byId=new Map(products.map(p=>[p.id,p]));list.innerHTML=(vr.data||[]).map(v=>{const p=byId.get(v.product_id)||{};return `<tr><td>${mensEscape(p.name)}</td><td>${mensEscape(v.size)}</td><td>${mensEscape(v.color)}</td><td>PKR ${Number(v.cost_price||0).toLocaleString()}</td><td>PKR ${Number(v.sale_price||0).toLocaleString()}</td><td>${Number(v.stock_qty||0)}</td><td>${mensEscape(v.sku)}</td></tr>`;}).join('')||'<tr><td colspan="7">No variants found.</td></tr>';
 }
 async function showModule(moduleName){
+ document.querySelectorAll('#dashboard nav button').forEach(b=>b.classList.toggle('active', (b.getAttribute('onclick')||'').includes("'"+moduleName+"'")));
  document.querySelectorAll('#dashboard .module').forEach(m=>m.classList.add('hidden'));
  const target=document.getElementById(moduleName+'Module');if(!target){alert('Module not found: '+moduleName);return;}target.classList.remove('hidden');
  if(moduleName==='dashboard')await loadDashboard();
