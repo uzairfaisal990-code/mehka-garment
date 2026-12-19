@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -76,7 +77,8 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 <button onclick="showModule('dashboard')">Dashboard</button>
 <button onclick="showModule('mens')">Mens</button>
 <button onclick="showModule('ladies')">Ladies</button>
-<button onclick="showModule('kids')">Kids / Baby</button>
+<button onclick="showModule('kids')">Boys / Kids</button>
+<button onclick="showModule('baby')">Baby</button>
 <button onclick="showModule('products')">Products</button>
 <button onclick="showModule('sales')">Sales</button>
 <button onclick="showModule('customers')">Customers</button>
@@ -100,7 +102,7 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 </div>
 <div class="panel">
 <h3>Business Overview</h3>
-<p>MEHKA Garments management system.</p>
+<p id="catalogSetupStatus">MEHKA Garments management system.</p>
 </div>
 </section>
 
@@ -236,6 +238,7 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 <section id="ladiesModule" class="module hidden">
 
 <h2>Ladies Department</h2>
+<div class="mens-panel"><h3>Import Ladies Variety</h3><p>Ladies department is separate. Its exact finalized catalogue is not included in the current file, so no guessed products will be imported.</p></div>
 
 <div class="mens-panel">
 <h3>Add New Ladies Product</h3>
@@ -328,10 +331,11 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 
 <section id="kidsModule" class="module hidden">
 
-<h2>Kids / Baby Department</h2>
+<h2>Boys / Kids Department</h2>
+<div class="mens-panel"><h3>Import Confirmed Boys / Kids Variety</h3><button type="button" onclick="importDepartmentCatalog('Boys')">Import Boys Variety + Sizes</button><p id="boysImportMessage"></p></div>
 
 <div class="mens-panel">
-<h3>Add New Kids / Baby Product</h3>
+<h3>Add New Boys / Kids Product</h3>
 
 <form id="kidsProductForm">
 
@@ -394,7 +398,7 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 </div>
 
 <div class="mens-panel">
-<h3>Kids / Baby Inventory</h3>
+<h3>Boys / Kids Inventory</h3>
 
 <input id="kidsSearch" placeholder="Search Kids products..." oninput="filterKidsProducts()">
 
@@ -420,6 +424,19 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
 </div>
 
 </section>
+
+<section id="babyModule" class="module hidden">
+<h2>Baby Department</h2>
+<div class="mens-panel"><h3>Baby Product Variety</h3>
+<p>Confirmed Baby products, sizes and purchase rates will be imported here. Opening stock starts at zero.</p>
+<button type="button" id="babyBulkImportBtn" onclick="importDepartmentCatalog('Baby')">Import Confirmed Baby Variety + Sizes</button>
+<p id="babyImportMessage"></p>
+</div>
+<div class="mens-panel"><h3>Baby Inventory</h3>
+<button type="button" onclick="loadBabyProducts()">Refresh Baby Products</button>
+<div class="table-wrap"><table><thead><tr><th>Product</th><th>Size</th><th>Colour</th><th>Purchase</th><th>Sale</th><th>Stock</th><th>Barcode</th></tr></thead><tbody id="babyProductList"><tr><td colspan="7">Open Baby to load products.</td></tr></tbody></table></div></div>
+</section>
+
 <!-- ALL PRODUCTS MODULE -->
 <section id="productsModule" class="module hidden">
 
@@ -1651,7 +1668,7 @@ document.getElementById("kidsProductForm").addEventListener("submit", async func
       owner_id: userData.user.id,
       name: document.getElementById("kName").value.trim(),
       sku: document.getElementById("kSku").value.trim() || null,
-     department: "Kids/Baby",
+     department: "Boys",
       category: document.getElementById("kCategory").value.trim() || null,
       brand: document.getElementById("kBrand").value.trim() || null,
       supplier_id: document.getElementById("kSupplier").value || null,
@@ -1943,6 +1960,7 @@ document.getElementById("saleForm").addEventListener("submit", async function(ev
     document.getElementById("saleNotes").value = "";
 
     await loadSalesModule();
+    await loadDashboard();
 
   } catch (error) {
     message.textContent = "Sale not saved: " + error.message;
@@ -2863,6 +2881,211 @@ document.getElementById("cashForm").addEventListener("submit", async function(e)
 
 document.getElementById("cashDate").value =
   new Date().toISOString().slice(0, 10);
+
+/* ===== MEHKA DEPARTMENT CATALOG + DASHBOARD PATCH ===== */
+const MEHKA_SUPPLIERS_SEED = [
+ 'Kids Fashion','Norman Garments','Future Garment','Noor Bhai','Shani','Malkani','Arsalan','JSG Baba','Silver'
+];
+const MEHKA_DEPT_CATALOG = {
+ Mens: [
+  {brand:'BENCH',name:'BENCH Cotton Stretchable Formal Shirt',cat:'Formal Shirts',cost:850,sizes:['S','M','L','XL','XXL','XXXL'],colors:['White','Black','Blue']},
+  {brand:'BENCH',name:'BENCH Plain Cotton Non-Stretch Formal Shirt',cat:'Formal Shirts',cost:850,sizes:['S','M','L','XL','XXL','XXXL'],colors:['White','Black','Blue']},
+  {brand:'ZANGLER',name:'ZANGLER Plain Formal Shirt',cat:'Formal Shirts',cost:1100,sizes:['S','M','L','XL','XXL','XXXL'],colors:['White','Blue','Black']},
+  {brand:'ZARA MAN',name:'ZARA MAN Premium Checks Shirt',cat:'Formal Shirts',cost:1150,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'ZARA MAN',name:'ZARA MAN Plain White Formal Shirt',cat:'Formal Shirts',cost:900,sizes:['S','M','L','XL','XXL','XXXL'],colors:['White']},
+  {brand:'POLO',name:'POLO Round Neck Logo T-Shirt',cat:'T-Shirts',cost:500,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Black','White','Navy']},
+  {brand:'POLO',name:'POLO Pique Collar Logo T-Shirt',cat:'T-Shirts',cost:750,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Black','White','Navy']},
+  {brand:'POLO',name:'POLO Striped Collar T-Shirt',cat:'T-Shirts',cost:850,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'POLO',name:'POLO Printed Round Neck Half Sleeve',cat:'T-Shirts',cost:550,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'POLO',name:'POLO Printed Round Neck Full Sleeve',cat:'T-Shirts',cost:600,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'POLO',name:'POLO Simple Collar T-Shirt',cat:'T-Shirts',cost:0,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'POLO',name:'POLO Printed T-Shirt',cat:'T-Shirts',cost:0,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'',name:'Simple Colour Polo',cat:'T-Shirts',cost:650,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'',name:'Printed T-Shirt',cat:'T-Shirts',cost:550,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'ZARA MAN',name:'Zara Check T-Shirt',cat:'T-Shirts',cost:1150,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'BENCH',name:'BENCH Stretchable T-Shirt',cat:'T-Shirts',cost:1100,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'BENCH',name:'BENCH Baggy Lining T-Shirt',cat:'T-Shirts',cost:1100,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'BENCH',name:'BENCH Baggy Print T-Shirt',cat:'T-Shirts',cost:1100,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'BENCH',name:'BENCH Simple T-Shirt',cat:'T-Shirts',cost:1100,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'TURBO',name:'Turbo Jeans',cat:'Jeans',cost:1300,sizes:['29','30','31','32','33','34','35','36','37','38'],colors:['Dark Grey','Light Blue','Dark Blue','Mid Blue','Black']},
+  {brand:'HANDMADE',name:'Handmade Jeans',cat:'Jeans',cost:950,sizes:['29','30','31','32','33','34','35','36','37','38'],colors:['Assorted']},
+  {brand:'POLO',name:'Polo Jeans',cat:'Jeans',cost:850,sizes:['29','30','31','32','33','34','35','36','37','38'],colors:['Brown','Green','Black','Grey','Dark Blue','Light Blue','Jet Black']},
+  {brand:'ABC',name:'ABC Jeans',cat:'Jeans',cost:850,sizes:['29','30','31','32','33','34','35','36','37','38'],colors:['Assorted']},
+  {brand:'',name:'Simple Cotton Pant',cat:'Cotton Pants',cost:850,sizes:['29','30','31','32','33','34','35','36','37','38'],colors:['Assorted']},
+  {brand:'REVOLT',name:'REVOLT Cotton Pant',cat:'Cotton Pants',cost:1450,sizes:['29','30','31','32','33','34','35','36','37','38'],colors:['Assorted']},
+  {brand:'',name:'China Dress Pant',cat:'Cotton Pants',cost:1450,sizes:['29','30','31','32','33','34','35','36','37','38'],colors:['Assorted']},
+  {brand:'',name:'China Dress Pant',cat:'Trousers',cost:1450,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'POLO',name:'Polo Casual Trouser',cat:'Trousers',cost:850,sizes:['S','M','L','XL'],colors:['Assorted']},
+  {brand:'POLO',name:'Polo Casual Trouser Oversized',cat:'Trousers',cost:950,sizes:['2XL','3XL','4XL','5XL'],colors:['Assorted']},
+  {brand:'',name:'Other Non-Casual Trouser',cat:'Trousers',cost:1200,sizes:['S','M','L','XL','XXL','XXXL'],colors:['Assorted']},
+  {brand:'IMPORTED CHINA',name:'China Jumper Design 1',cat:'Jumpers',cost:1400,sizes:['M','L','XL'],colors:['Assorted']},
+  {brand:'IMPORTED CHINA',name:'China Jumper Design 2',cat:'Jumpers',cost:1400,sizes:['M','L','XL'],colors:['Assorted']},
+  {brand:'',name:'Mens High Neck',cat:'High Neck',cost:0,sizes:['S','M','L'],colors:['Black','White']},
+  {brand:'',name:'Mens Leather Belt',cat:'Accessories',cost:550,sizes:['One Size'],colors:['Assorted']},
+  {brand:'',name:'Mens Elastic Belt',cat:'Accessories',cost:350,sizes:['One Size'],colors:['Assorted']},
+  {brand:'',name:'Mens Fancy Belt',cat:'Accessories',cost:750,sizes:['One Size'],colors:['Assorted']},
+  {brand:'',name:'Mens Underwear',cat:'Accessories',cost:250,sizes:['Assorted'],colors:['Assorted']},
+  {brand:'',name:'Mens Shorts',cat:'Shorts',cost:550,sizes:['S','M','L','XL'],colors:['Assorted']},
+  {brand:'',name:'Mens Shorts Oversized',cat:'Shorts',cost:750,sizes:['XXL','3XL','4XL','5XL'],colors:['Assorted']},
+  {brand:'JSG',name:'JSG Imported Pant',cat:'Imported Pants',cost:1020,sizes:['16','18','20','22','24','26','28','30','32','34'],colors:['Grey','Off White','Black','Light Grey','Dark Grey','Skin'],supplier:'JSG Baba'},
+  {brand:'SILVER',name:'Silver Baggy Pant',cat:'Imported Pants',cost:750,sizes:['16','18','20','22'],colors:['Assorted'],supplier:'Silver'},
+  {brand:'SILVER',name:'Silver Baggy Pant',cat:'Imported Pants',cost:850,sizes:['24','26','28','30','32','34'],colors:['Assorted'],supplier:'Silver'},
+  {brand:'SILVER',name:'Silver Simple Pant',cat:'Imported Pants',cost:850,sizes:['24','26','28','30','32','34'],colors:['Blue','Black','Grey','Ice Blue'],supplier:'Silver'},
+  {brand:'SILVER',name:'Silver Simple Pant',cat:'Imported Pants',cost:950,sizes:['36','38','40'],colors:['Black','Blue','Dark Blue','Grey'],supplier:'Silver'},
+  {brand:'SILVER',name:'Silver Baggy Cargo',cat:'Imported Pants',cost:0,sizes:['24','26','28','30','32','34'],colors:['Black','Grey','Light Blue'],supplier:'Silver'},
+  {brand:'SILVER',name:'Silver Dori-Style Cargo Pant',cat:'Imported Pants',cost:850,sizes:['24','26','28','30','32','34'],colors:['Aqua Blue','Dark Blue','Black','Grey'],supplier:'Silver'}
+ ],
+ Boys: [
+  {brand:'Kids Fashion',name:'Big Boss Suit',cat:'Boys Suits',cost:795,sizes:['S','M','L'],colors:['Light Grey'],supplier:'Kids Fashion'},
+  {brand:'Tayyab Choice',name:'Tayyab Choice Suit',cat:'Boys Suits',cost:1495,sizes:['S','M','L'],colors:['White'],supplier:'Kids Fashion'},
+  {brand:'Top Gear',name:'Top Gear Suit',cat:'Boys Suits',cost:1395,sizes:['S','M','L'],colors:['White Medium'],supplier:'Kids Fashion'},
+  {brand:'Mini World',name:'Mini World Suit',cat:'Boys Suits',cost:1295,sizes:['1','2'],colors:['Assorted'],supplier:'Kids Fashion'},
+  {brand:'Trendy G',name:'Trendy G Suit',cat:'Boys Suits',cost:1325,sizes:['1','2'],colors:['Assorted'],supplier:'Kids Fashion'},
+  {brand:'J. Junior',name:'J. Junior Suit',cat:'Boys Suits',cost:1150,sizes:['S','M','L'],colors:['Assorted'],supplier:'Kids Fashion'},
+  {brand:'Tayyab Choice',name:'Tayyab Choice Suit 2',cat:'Boys Suits',cost:950,sizes:['S','M','L'],colors:['Assorted'],supplier:'Kids Fashion'},
+  {brand:'Kids Charm',name:'Kids Charm Suit',cat:'Boys Suits',cost:1700,sizes:['S','M','L'],colors:['Assorted'],supplier:'Kids Fashion'},
+  {brand:'Benefit',name:'Benefit Suit',cat:'Boys Suits',cost:1095,sizes:['1','2'],colors:['Assorted'],supplier:'Kids Fashion'},
+  {brand:'Mini World',name:'Mini World Suit 2',cat:'Boys Suits',cost:1295,sizes:['1','2'],colors:['Assorted'],supplier:'Kids Fashion'},
+  {brand:'Shani',name:'Shani Suit Design 1',cat:'Boys Suits',cost:1450,sizes:['S','M','L'],colors:['Assorted'],supplier:'Kids Fashion'},
+  {brand:'Shani',name:'Shani Suit Design 2',cat:'Boys Suits',cost:1550,sizes:['S','M','L'],colors:['Assorted'],supplier:'Kids Fashion'},
+  {brand:'BABA',name:'Baba 3-Piece Suit',cat:'Boys Suits',cost:1500,sizes:['14','16','18'],colors:['Assorted'],supplier:'Norman Garments'},
+  {brand:'BABA',name:'Baba Casual T-Shirt',cat:'T-Shirts',cost:450,sizes:['14','16','18','20','22','24','26','28'],colors:['Assorted'],supplier:'Future Garment'},
+  {brand:'BABA',name:'Baba T. Suite Zipper Hoodie',cat:'Tracksuits',cost:750,sizes:['14','16','18','20','22'],colors:['Assorted'],supplier:'Noor Bhai'},
+  {brand:'BABA',name:'Baba T. Suite Zipper Hoodie',cat:'Tracksuits',cost:950,sizes:['24','26'],colors:['Assorted'],supplier:'Noor Bhai'},
+  {brand:'BABA',name:'Baba Track Suit',cat:'Tracksuits',cost:0,sizes:['14','16','18','20','22','24','26'],colors:['Assorted'],supplier:'Noor Bhai'},
+  {brand:'BABA',name:'Baba Baggy Pant',cat:'Pants',cost:1020,sizes:['18','20','22'],colors:['Assorted'],supplier:'Shani'},
+  {brand:'BABA',name:'Baba Design Pant',cat:'Pants',cost:850,sizes:['18','20','22'],colors:['Assorted'],supplier:'Shani'},
+  {brand:'BABA',name:'Baba Cargo Pant',cat:'Pants',cost:850,sizes:['24','26','28','30','32','34'],colors:['Assorted'],supplier:'Arsalan'},
+  {brand:'BABA',name:'Baba Baggy Cargo',cat:'Pants',cost:1050,sizes:['24','26','28','30','32','34'],colors:['Assorted'],supplier:'Arsalan'},
+  {brand:'',name:'China Imported Cargo',cat:'Pants',cost:1050,sizes:['24','26','28','30','32','34'],colors:['Assorted'],supplier:'Shani'},
+  {brand:'BABA',name:'Baba Simple Pant',cat:'Pants',cost:850,sizes:['24','26','28','30','32','34'],colors:['Assorted'],supplier:'Arsalan'},
+  {brand:'BABA',name:'Baba Sole Trouser',cat:'Trousers',cost:250,sizes:['14','16','18','20','22'],colors:['Assorted'],supplier:'Malkani'},
+  {brand:'BABA',name:'Baba Sole Trouser',cat:'Trousers',cost:350,sizes:['24','26','28','30','32','34'],colors:['Assorted'],supplier:'Malkani'},
+  {brand:'BABA',name:'Baba Dua Shirt',cat:'Shirts',cost:850,sizes:['16','18','20','22','24','26'],colors:['Assorted'],supplier:'Noor Bhai'},
+  {brand:'BABA',name:'Baba Dua Simple Full Sleeve Shirt',cat:'Shirts',cost:550,sizes:['14','16','18','20','22','24'],colors:['Assorted'],supplier:'Noor Bhai'},
+  {brand:'BABA',name:'Baba Simple Shirt',cat:'Shirts',cost:600,sizes:['26','28'],colors:['Assorted'],supplier:'Noor Bhai'},
+  {brand:'BABA',name:'Baba Dua Printed Shirt',cat:'Shirts',cost:1000,sizes:['26','28'],colors:['Assorted'],supplier:'Noor Bhai'},
+  {brand:'BABA',name:'Baba Cotton Jacket',cat:'Jackets',cost:1700,sizes:['26','28'],colors:['Assorted'],supplier:'Noor Bhai'}
+ ],
+ Baby: [
+  {brand:'Mymio',name:'Mymio Baby 3-Piece Suit',cat:'Baby 3-Piece Suits',cost:945,sizes:['0'],colors:['Assorted']},
+  {brand:'Sweet Me',name:'Sweet Me Baby 3-Piece Suit',cat:'Baby 3-Piece Suits',cost:895,sizes:['1','2'],colors:['Assorted']},
+  {brand:'Anadia G',name:'Anadia G Baby 3-Piece Suit',cat:'Baby 3-Piece Suits',cost:995,sizes:['2','3'],colors:['Assorted']},
+  {brand:'Little Bone',name:'Little Bone Baby 3-Piece Suit',cat:'Baby 3-Piece Suits',cost:745,sizes:['0'],colors:['Assorted']},
+  {brand:'B. Kids',name:'B. Kids Baby 3-Piece Suit',cat:'Baby 3-Piece Suits',cost:2895,sizes:['24','26','28'],colors:['Assorted']},
+  {brand:'Mymio',name:'Mymio Baby 3-Piece Suit 2',cat:'Baby 3-Piece Suits',cost:745,sizes:['0'],colors:['Assorted']},
+  {brand:'Cute C.',name:'Cute C. Baby 3-Piece Suit',cat:'Baby 3-Piece Suits',cost:725,sizes:['0'],colors:['Assorted']},
+  {brand:'Muhed F.',name:'Muhed F. Baby 3-Piece Suit',cat:'Baby 3-Piece Suits',cost:545,sizes:['0'],colors:['Assorted']},
+  {brand:'Lady C.',name:'Lady C. Baby 3-Piece Suit',cat:'Baby 3-Piece Suits',cost:799,sizes:['0'],colors:['Assorted']},
+  {brand:'Mini World',name:'Mini World Baby 3-Piece Suit',cat:'Baby 3-Piece Suits',cost:450,sizes:['1','2'],colors:['Assorted']},
+  {brand:'',name:'Baby Casual T-Shirt',cat:'Baby T-Shirts',cost:450,sizes:['14','16','18','20','22'],colors:['Assorted']},
+  {brand:'',name:'Baby Casual T-Shirt',cat:'Baby T-Shirts',cost:550,sizes:['24','26','28'],colors:['Assorted']},
+  {brand:'',name:'Baby Buffer Jacket',cat:'Baby Jackets',cost:1700,sizes:['S','M','L','XL','XXL'],colors:['Pink','Peach','Red']},
+  {brand:'',name:'Baby Baggy Pant',cat:'Baby Pants',cost:550,sizes:['18','20','22','24','26','28'],colors:['Assorted']},
+  {brand:'',name:'Baby Baggy Pant',cat:'Baby Pants',cost:650,sizes:['30','32','34','36'],colors:['Assorted']},
+  {brand:'IMPORTED',name:'Baby Imported Cargo Pant',cat:'Baby Pants',cost:900,sizes:['24','26','28','30','32','34','36'],colors:['White','Skin','Green','Black','Blue']}
+ ]
+};
+function mehkaLocalDate(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
+async function loadDashboard(){
+ const ids=['todaySales','monthlySales','monthlyProfit','totalCustomers','totalProducts','pendingUdhaar'];
+ try{
+  const {data:auth,error:ae}=await db.auth.getUser();if(ae)throw ae;if(!auth.user)throw new Error('Login required');
+  const now=new Date(),today=mehkaLocalDate(now),monthStart=`${today.slice(0,7)}-01`;
+  const [salesR,itemsR,custR,prodR,payR,allSalesR]=await Promise.all([
+   db.from('sales').select('id,total,discount,sale_date').eq('owner_id',auth.user.id).gte('sale_date',monthStart).lte('sale_date',today+'T23:59:59'),
+   db.from('sale_items').select('sale_id,quantity,unit_cost,line_total').eq('owner_id',auth.user.id),
+   db.from('customers').select('id',{count:'exact',head:true}).eq('owner_id',auth.user.id),
+   db.from('products').select('id',{count:'exact',head:true}).eq('owner_id',auth.user.id).eq('active',true),
+   db.from('customer_payments').select('sale_id,amount').eq('owner_id',auth.user.id),
+   db.from('sales').select('id,total').eq('owner_id',auth.user.id)
+  ]);
+  for(const r of [salesR,itemsR,custR,prodR,payR,allSalesR])if(r.error)throw r.error;
+  const sales=salesR.data||[],items=itemsR.data||[],payments=payR.data||[];
+  const todaySales=sales.filter(x=>String(x.sale_date||'').slice(0,10)===today).reduce((a,x)=>a+Number(x.total||0),0);
+  const monthlySales=sales.reduce((a,x)=>a+Number(x.total||0),0),saleIds=new Set(sales.map(x=>x.id));
+  const monthlyProfit=items.filter(x=>saleIds.has(x.sale_id)).reduce((a,x)=>a+Number(x.line_total||0)-Number(x.quantity||0)*Number(x.unit_cost||0),0)-sales.reduce((a,x)=>a+Number(x.discount||0),0);
+  const allSales=allSalesR.data||[],allIds=new Set(allSales.map(x=>x.id));
+  const due=allSales.reduce((a,x)=>a+Number(x.total||0),0)-payments.filter(x=>allIds.has(x.sale_id)).reduce((a,x)=>a+Number(x.amount||0),0);
+  const fmt=n=>'PKR '+Number(n||0).toLocaleString('en-PK',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('todaySales').textContent=fmt(todaySales);document.getElementById('monthlySales').textContent=fmt(monthlySales);document.getElementById('monthlyProfit').textContent=fmt(monthlyProfit);document.getElementById('totalCustomers').textContent=String(custR.count||0);document.getElementById('totalProducts').textContent=String(prodR.count||0);document.getElementById('pendingUdhaar').textContent=fmt(Math.max(0,due));
+ }catch(e){console.error('Dashboard load error',e);}
+}
+async function ensureMehkaSuppliers(){
+ const {data:auth,error:ae}=await db.auth.getUser();if(ae)throw ae;if(!auth.user)throw new Error('Login required');
+ const {data:existing,error}=await db.from('suppliers').select('id,name').eq('owner_id',auth.user.id);if(error)throw error;
+ const names=new Set((existing||[]).map(x=>String(x.name||'').trim().toLowerCase()));
+ const missing=MEHKA_SUPPLIERS_SEED.filter(n=>!names.has(n.toLowerCase())).map(name=>({owner_id:auth.user.id,name,notes:'MEHKA supplier directory'}));
+ if(missing.length){const r=await db.from('suppliers').insert(missing);if(r.error)throw r.error;}
+}
+async function importDepartmentCatalog(dept){
+ const message=document.getElementById(dept==='Boys'?'boysImportMessage':dept==='Baby'?'babyImportMessage':'mensBulkImportMessage');
+ const button=dept==='Baby'?document.getElementById('babyBulkImportBtn'):null;if(button)button.disabled=true;
+ if(message)message.textContent='Importing '+dept+' products, sizes and colours...';
+ try{
+  const {data:auth,error:ae}=await db.auth.getUser();if(ae)throw ae;if(!auth.user)throw new Error('Login required');
+  await ensureMehkaSuppliers();
+  const {data:sups,error:se}=await db.from('suppliers').select('id,name').eq('owner_id',auth.user.id);if(se)throw se;
+  const supMap=new Map((sups||[]).map(x=>[x.name.toLowerCase(),x.id]));
+  let addedProducts=0,addedVariants=0,skipped=0;
+  for(const item of (MEHKA_DEPT_CATALOG[dept]||[])){
+   let q=db.from('products').select('id').eq('owner_id',auth.user.id).eq('department',dept).eq('name',item.name);
+   if(item.cat)q=q.eq('category',item.cat);
+   const found=await q.limit(1);if(found.error)throw found.error;
+   let productId=found.data?.[0]?.id;
+   const supplierId=item.supplier?supMap.get(item.supplier.toLowerCase())||null:null;
+   if(!productId){const ins=await db.from('products').insert({owner_id:auth.user.id,name:item.name,department:dept,category:item.cat,brand:item.brand||null,supplier_id:supplierId,cost_price:item.cost,sale_price:0,stock_qty:0,min_stock:0,active:true}).select('id').single();if(ins.error)throw ins.error;productId=ins.data.id;addedProducts++;}
+   else {const upd=await db.from('products').update({brand:item.brand||null,cost_price:item.cost,...(supplierId?{supplier_id:supplierId}:{})}).eq('id',productId).eq('owner_id',auth.user.id);if(upd.error)throw upd.error;}
+   const existing=await db.from('product_variants').select('id,size,color,cost_price').eq('owner_id',auth.user.id).eq('product_id',productId);if(existing.error)throw existing.error;
+   const have=new Map((existing.data||[]).map(v=>[(String(v.size||'')+'|'+String(v.color||'')).toLowerCase(),v]));
+   const rows=[];for(const size of item.sizes)for(const color of item.colors){const key=(size+'|'+color).toLowerCase();if(have.has(key)){const oldVariant=have.get(key);if(Number(oldVariant.cost_price||0)!==Number(item.cost)){const upd=await db.from('product_variants').update({cost_price:item.cost}).eq('id',oldVariant.id).eq('owner_id',auth.user.id);if(upd.error)throw upd.error;}skipped++;continue;}const sku=dept.slice(0,1).toUpperCase()+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();rows.push({owner_id:auth.user.id,product_id:productId,sku,size,color,cost_price:item.cost,sale_price:0,stock_qty:0,min_stock:0,active:true});}
+   for(let i=0;i<rows.length;i+=100){const ins=await db.from('product_variants').insert(rows.slice(i,i+100));if(ins.error)throw ins.error;addedVariants+=Math.min(100,rows.length-i);}
+  }
+  if(message){message.style.color='green';message.textContent=`${dept}: ${addedProducts} new products, ${addedVariants} size/colour variants added. Existing variants skipped: ${skipped}. Stock starts at 0; enter sale prices and opening stock before selling.`;}
+  if(dept==='Mens')await loadMensProducts();if(dept==='Boys')await loadKidsProducts();if(dept==='Baby')await loadBabyProducts();await loadSuppliersModule();
+ }catch(e){if(message){message.style.color='#b42318';message.textContent='Import error: '+e.message;}else alert(e.message);}finally{if(button)button.disabled=false;}
+}
+async function importMensMasterCatalog(){return importDepartmentCatalog('Mens');}
+async function loadKidsProducts(){
+ const list=document.getElementById('kidsProductList');if(!list)return;list.innerHTML='<tr><td colspan="6">Loading...</td></tr>';
+ const {data:auth,error:ae}=await db.auth.getUser();if(ae||!auth.user){list.innerHTML='<tr><td colspan="6">Please login again.</td></tr>';return;}
+ const {data:products,error}=await db.from('products').select('id,name,category').eq('owner_id',auth.user.id).eq('department','Boys').order('name');if(error){list.innerHTML='<tr><td colspan="6">'+mensEscape(error.message)+'</td></tr>';return;}
+ kidsProductsCache=products||[];if(!products?.length){list.innerHTML='<tr><td colspan="6">No Boys products yet. Use Import Boys Variety + Sizes.</td></tr>';return;}
+ const ids=products.map(p=>p.id),vr=await db.from('product_variants').select('product_id,size,color,sku,cost_price,sale_price,stock_qty').eq('owner_id',auth.user.id).in('product_id',ids);if(vr.error){list.innerHTML='<tr><td colspan="6">'+mensEscape(vr.error.message)+'</td></tr>';return;}
+ const byId=new Map(products.map(p=>[p.id,p]));list.innerHTML=(vr.data||[]).map(v=>{const p=byId.get(v.product_id)||{};return `<tr><td>${mensEscape(p.name)}</td><td>${mensEscape(p.category)}</td><td>${mensEscape(v.size)} / ${mensEscape(v.color)}</td><td>PKR ${Number(v.cost_price||0).toLocaleString()}</td><td>PKR ${Number(v.sale_price||0).toLocaleString()}</td><td>${Number(v.stock_qty||0)}</td></tr>`;}).join('')||'<tr><td colspan="6">Products exist but variants are not added yet.</td></tr>';
+}
+async function loadBabyProducts(){
+ const list=document.getElementById('babyProductList');if(!list)return;list.innerHTML='<tr><td colspan="7">Loading...</td></tr>';
+ const {data:auth,error:ae}=await db.auth.getUser();if(ae||!auth.user){list.innerHTML='<tr><td colspan="7">Please login again.</td></tr>';return;}
+ const {data:products,error}=await db.from('products').select('id,name,category,brand').eq('owner_id',auth.user.id).eq('department','Baby').order('name');if(error){list.innerHTML='<tr><td colspan="7">'+mensEscape(error.message)+'</td></tr>';return;}
+ if(!products?.length){list.innerHTML='<tr><td colspan="7">No Baby products yet. Use Import Confirmed Baby Variety + Sizes.</td></tr>';return;}
+ const ids=products.map(p=>p.id),vr=await db.from('product_variants').select('product_id,size,color,sku,cost_price,sale_price,stock_qty').eq('owner_id',auth.user.id).in('product_id',ids);if(vr.error){list.innerHTML='<tr><td colspan="7">'+mensEscape(vr.error.message)+'</td></tr>';return;}
+ const byId=new Map(products.map(p=>[p.id,p]));list.innerHTML=(vr.data||[]).map(v=>{const p=byId.get(v.product_id)||{};return `<tr><td>${mensEscape(p.name)}</td><td>${mensEscape(v.size)}</td><td>${mensEscape(v.color)}</td><td>PKR ${Number(v.cost_price||0).toLocaleString()}</td><td>PKR ${Number(v.sale_price||0).toLocaleString()}</td><td>${Number(v.stock_qty||0)}</td><td>${mensEscape(v.sku)}</td></tr>`;}).join('')||'<tr><td colspan="7">No variants found.</td></tr>';
+}
+async function showModule(moduleName){
+ document.querySelectorAll('#dashboard .module').forEach(m=>m.classList.add('hidden'));
+ const target=document.getElementById(moduleName+'Module');if(!target){alert('Module not found: '+moduleName);return;}target.classList.remove('hidden');
+ if(moduleName==='dashboard')await loadDashboard();
+ if(moduleName==='mens'){await loadSuppliersModule();await loadMensProducts();}
+ if(moduleName==='ladies'){await loadSuppliersModule();await loadLadiesProducts();}
+ if(moduleName==='kids'){await loadSuppliersModule();await loadKidsProducts();}
+ if(moduleName==='baby'){await loadSuppliersModule();await loadBabyProducts();}
+ if(moduleName==='products')await loadAllProducts();if(moduleName==='sales')await loadSalesModule();if(moduleName==='customers'){await loadCustomers();await loadRecoveryCustomers();}
+ if(moduleName==='suppliers')await loadSuppliersModule();if(moduleName==='purchases')await loadPurchasesModule();if(moduleName==='expenses')await loadExpenses();if(moduleName==='staff')await loadStaffModule();if(moduleName==='reports')await loadBusinessReports();if(moduleName==='cash')await loadCashModule();
+}
+
+async function migrateLegacyKidsDepartment(){
+ const {data:auth,error:ae}=await db.auth.getUser();if(ae)throw ae;if(!auth.user)return;
+ const {data:rows,error}=await db.from('products').select('id,name').eq('owner_id',auth.user.id).eq('department','Kids/Baby');if(error)throw error;
+ for(const row of (rows||[])){const n=String(row.name||'').toLowerCase();const department=(n.includes('baby')||n.includes('mymio')||n.includes('sweet me')||n.includes('anadia')||n.includes('little bone')||n.includes('cute c.')||n.includes('muhed')||n.includes('lady c.')||n.includes('mini world'))?'Baby':'Boys';const u=await db.from('products').update({department}).eq('id',row.id).eq('owner_id',auth.user.id);if(u.error)throw u.error;}
+}
+function showDashboard(){
+ document.getElementById('login').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');
+ showModule('dashboard');
+ if(!window.mehkaCatalogSyncStarted){window.mehkaCatalogSyncStarted=true;const status=document.getElementById('catalogSetupStatus');if(status)status.textContent='Syncing confirmed Mens, Boys and Baby catalogues and supplier directory...';
+  (async()=>{try{await ensureMehkaSuppliers();await migrateLegacyKidsDepartment();await importDepartmentCatalog('Mens');await importDepartmentCatalog('Boys');await importDepartmentCatalog('Baby');if(status)status.textContent='Confirmed Mens, Boys and Baby catalogues synced. Set retail sale prices and enter opening stock before checkout.';await loadDashboard();}catch(e){if(status)status.textContent='Catalogue sync issue: '+e.message;console.error(e);}})();}
+}
+
 </script>
 
 </body>
