@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MEHKA GARMENTS</title>
+<title>MEHKA GARMENTS · 3D Studio</title>
 <meta name="theme-color" content="#050b16">
 <meta name="description" content="MEHKA Garments business management app">
 <link rel="manifest" href="manifest.webmanifest">
@@ -115,7 +115,8 @@ table{border-collapse:separate!important;border-spacing:0!important;border:1px s
 <button onclick="showModule('staff')">Staff & Salary</button>
 <button onclick="showModule('reports')">Reports</button>
 <button onclick="showModule('cash')">Cash Management</button>
-</nav>
+<button onclick="showModule('designStudio')">3D Design Studio</button>
+<button type="button" onclick="showModule('designStudio');build3DGarment();">3D Design Studio</button></nav>
  
 <!-- DASHBOARD MODULE -->
 <section id="dashboardModule" class="module">
@@ -1099,6 +1100,54 @@ table{border-collapse:separate!important;border-spacing:0!important;border:1px s
   </div>
 </section>
 </section>
+<section id="designStudioModule" class="module hidden">
+<h2>MEHKA 3D Garment Design Studio</h2>
+<p>Garment ka 3D preview dekhein, colour aur style customize karein, aur design drafts save karein.</p>
+<div class="design-layout">
+ <div class="design-view-panel">
+  <div class="design-view-head"><span>LIVE 3D PREVIEW</span><span id="designViewStatus">Loading 3D...</span></div>
+  <div class="design-view-switch" role="group" aria-label="3D preview type">
+   <button type="button" class="active" id="designModelViewBtn" onclick="setDesignPreviewMode('model')">Garment 3D Model</button>
+   <button type="button" id="designMannequinViewBtn" onclick="setDesignPreviewMode('mannequin')">Mannequin View</button>
+  </div>
+  <div id="mehka3dViewport" aria-label="Interactive 3D garment preview"></div>
+  <div id="designPhotoReference" class="design-photo-reference hidden">
+   <div class="design-photo-stage"><div class="photo-mannequin"><div class="photo-mannequin-head"></div><div class="photo-mannequin-body"></div><div class="photo-mannequin-legs"></div></div><img id="designActivePhoto" alt="Uploaded garment design reference"></div>
+   <p class="design-tip">Mannequin view mein aapki uploaded photo reference ke taur par dikhai jati hai. Yeh photo se automatic realistic 3D reconstruction nahi karta.</p>
+  </div>
+  <div class="design-view-actions">
+   <button type="button" onclick="rotateDesign(-1)">↶ Rotate</button>
+   <button type="button" onclick="toggleDesignRotation()" id="designRotateBtn">Auto Rotate: On</button>
+   <button type="button" onclick="rotateDesign(1)">Rotate ↷</button>
+   <button type="button" onclick="resetDesignCamera()">Reset View</button>
+  </div>
+  <p class="design-tip">Model ko mouse ya finger se drag karke ghumayein; wheel/pinch se zoom karein.</p>
+ </div>
+ <div class="design-controls">
+  <div class="design-control-card">
+   <h3>Design Details</h3>
+   <label>Design Name</label><input id="designName" placeholder="MEHKA Signature Shirt">
+   <label>Garment Type</label><select id="designGarment" onchange="build3DGarment()">
+    <option value="shirt">Formal Shirt</option><option value="tshirt">T-Shirt</option><option value="polo">Polo T-Shirt</option>
+    <option value="jeans">Jeans</option><option value="pants">Cotton Pant</option><option value="trouser">Trouser</option><option value="jacket">Jacket</option>
+   </select>
+   <label>Main Colour</label><input id="designColor" type="color" value="#244b78" oninput="build3DGarment()">
+   <label>Accent / Stitch Colour</label><input id="designAccent" type="color" value="#e6c477" oninput="build3DGarment()">
+   <label>Style</label><select id="designStyle" onchange="build3DGarment()">
+    <option value="classic">Classic</option><option value="slim">Modern Fit</option><option value="baggy">Baggy / Relaxed</option><option value="cargo">Cargo Pocket Style</option>
+   </select>
+   <label>Design Photos (multiple upload)</label>
+   <input id="designPhotoUpload" type="file" accept="image/*" multiple onchange="handleDesignPhotoUpload(this.files)">
+   <div id="designPhotoGallery" class="design-photo-gallery"><span class="design-tip">Abhi koi photo upload nahi hui.</span></div>
+   <label>Design Notes</label><textarea id="designNotes" rows="3" placeholder="Collar, pockets, buttons, print, stitching details..."></textarea>
+   <div class="design-action-row"><button type="button" onclick="save3DDesign()">Save Draft</button><button type="button" onclick="export3DDesign()">Export Design JSON</button></div>
+  </div>
+  <div class="design-control-card"><h3>Saved Design Drafts</h3><div id="savedDesignList"><p>No saved drafts yet.</p></div>
+   <p class="design-tip">3D preview aur drafts offline bhi chalte hain. Sales/stock/customer records cloud database mein save karne ke liye internet zaroori hai.</p>
+  </div>
+ </div>
+</div>
+</section>
 </main>
 
 <script>
@@ -1386,7 +1435,33 @@ function printMensBarcodeLabels(){
   }).join("");
   const w=window.open("","_blank","width=900,height=700");
   if(!w){alert("Print window block ho gayi. Browser pop-ups allow karein.");return;}
-  w.document.write(`<!doctype html><html><head><title>MEHKA Barcode Labels</title><style>body{font-family:Arial;padding:12px}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.label{border:1px dashed #777;padding:10px;text-align:center;break-inside:avoid}.label strong{display:block;font-size:13px}.label small{display:block;font-size:10px;letter-spacing:1px}@media print{button{display:none}}</style></head><body><button onclick="window.print()">Print Labels</button><div class="sheet">${labels}</div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script>document.querySelectorAll('svg.code').forEach(e=>{if(e.dataset.code)JsBarcode(e,e.dataset.code,{format:'CODE128',displayValue:false,height:42,width:1.5,margin:2});});<\/script></body></html>`);
+  w.document.write(`<!doctype html><html><head><title>MEHKA Barcode Labels</title><style>body{font-family:Arial;padding:12px}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.label{border:1px dashed #777;padding:10px;text-align:center;break-inside:avoid}.label strong{display:block;font-size:13px}.label small{display:block;font-size:10px;letter-spacing:1px}@media print{button{display:none}}
+/* MEHKA 3D Studio integration */
+.design-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:18px;align-items:start}
+.design-view-panel,.design-control-card{background:linear-gradient(145deg,#14233a,#0c1627);border:1px solid rgba(157,180,220,.18);border-radius:18px;padding:16px;box-shadow:0 12px 34px #0005}
+.design-view-head{display:flex;justify-content:space-between;gap:12px;color:#e9ce91;font-size:11px;font-weight:800;letter-spacing:1.5px}
+#designViewStatus{color:#82cfff}
+#mehka3dViewport{height:470px;min-height:340px;margin-top:12px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#243d5d,#101b2c 58%,#09111e);border:1px solid rgba(130,190,240,.17);touch-action:none}
+#mehka3dViewport canvas{display:block;width:100%;height:100%;outline:none}
+.design-view-actions,.design-action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.design-view-actions button,.design-action-row button{font-size:12px!important;padding:9px 12px!important}
+.design-controls{display:grid;gap:14px}
+.design-control-card h3{color:#f0d28d;margin-top:0}
+.design-control-card label{display:block;margin:11px 0 5px;color:#b9c8df;font-size:12px}
+.design-control-card input,.design-control-card select,.design-control-card textarea{width:100%;padding:10px;box-sizing:border-box}
+.design-control-card input[type=color]{height:43px;padding:4px}
+.design-tip{font-size:11px;color:#92a6c2;line-height:1.6}
+.design-draft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;margin:7px 0;border:1px solid rgba(157,180,220,.16);border-radius:10px;background:#0b1728}
+.design-draft strong{font-size:12px;color:#e6edf9}
+.design-draft button{padding:6px 9px!important;font-size:11px!important}
+
+.design-view-switch{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.design-view-switch button.active{border-color:#26a8ff;box-shadow:0 0 12px #168dff66;color:#fff}
+.design-photo-gallery{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}.design-photo-thumb{width:76px;height:82px;border:1px solid #247dc0;border-radius:9px;overflow:hidden;position:relative;background:#0a1725;cursor:pointer}.design-photo-thumb img{width:100%;height:100%;object-fit:cover}.design-photo-thumb.active{outline:2px solid #20aaff}.design-photo-thumb button{position:absolute;right:2px;top:2px;padding:1px 5px;font-size:11px;background:#182b40}
+.design-photo-reference{min-height:340px;margin-top:12px;border:1px solid #1e83c9;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#1c3857,#07111e 72%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:14px}.design-photo-stage{position:relative;width:min(100%,440px);height:330px;display:flex;align-items:center;justify-content:center}.photo-mannequin{position:absolute;inset:8px;display:flex;align-items:center;flex-direction:column;opacity:.45}.photo-mannequin-head{width:55px;height:65px;border-radius:48%;background:linear-gradient(90deg,#8395a7,#e3eaf0,#718399)}.photo-mannequin-body{width:190px;height:175px;margin-top:5px;border-radius:42% 42% 20% 20%;background:linear-gradient(90deg,#63798f,#d5e0e9 48%,#687f96);clip-path:polygon(25% 0,75% 0,100% 22%,85% 48%,78% 100%,22% 100%,15% 48%,0 22%)}.photo-mannequin-legs{width:125px;height:75px;background:linear-gradient(90deg,#667a90,#d5e0e9 50%,#667a90);clip-path:polygon(8% 0,92% 0,82% 100%,55% 100%,50% 25%,45% 100%,18% 100%)}
+#designActivePhoto{position:relative;z-index:2;max-width:74%;max-height:92%;object-fit:contain;border-radius:10px;box-shadow:0 0 22px #159bff55;background:#07111e}
+@media(max-width:850px){.design-layout{grid-template-columns:1fr}#mehka3dViewport{height:390px}}
+
+</style></head><body><button onclick="window.print()">Print Labels</button><div class="sheet">${labels}</div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script>document.querySelectorAll('svg.code').forEach(e=>{if(e.dataset.code)JsBarcode(e,e.dataset.code,{format:'CODE128',displayValue:false,height:42,width:1.5,margin:2});});<\/script></body></html>`);
   w.document.close();
 }
 
@@ -3132,4 +3207,90 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 </script>
 <script>/* MEHKA V2 safe correction build */</script>
+
+<script>
+// ===== SELF-CONTAINED OFFLINE CANVAS 3D GARMENT STUDIO =====
+let mehka3D={canvas:null,ctx:null,angle:0,tilt:0,auto:true,drag:false,lastX:0,lastY:0,zoom:1,raf:0};
+function init3DStudio(){
+ const host=document.getElementById('mehka3dViewport');if(!host||mehka3D.canvas)return;
+ const canvas=document.createElement('canvas');canvas.width=900;canvas.height=650;canvas.setAttribute('aria-label','Interactive 3D garment preview');host.innerHTML='';host.appendChild(canvas);mehka3D.canvas=canvas;mehka3D.ctx=canvas.getContext('2d');
+ const point=(x,y,z)=>{const a=mehka3D.angle,ca=Math.cos(a),sa=Math.sin(a),xt=x*ca-z*sa,zt=x*sa+z*ca,tilt=mehka3D.tilt;const yt=y*Math.cos(tilt)-zt*Math.sin(tilt),zz=y*Math.sin(tilt)+zt*Math.cos(tilt);const scale=470/(5.6+zz);return [450+xt*scale,320-yt*scale,scale];};
+ canvas.addEventListener('pointerdown',e=>{mehka3D.drag=true;mehka3D.lastX=e.clientX;mehka3D.lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener('pointermove',e=>{if(!mehka3D.drag)return;const dx=e.clientX-mehka3D.lastX,dy=e.clientY-mehka3D.lastY;mehka3D.lastX=e.clientX;mehka3D.lastY=e.clientY;mehka3D.angle+=dx*.012;mehka3D.tilt=Math.max(-.65,Math.min(.65,mehka3D.tilt+dy*.006));});
+ canvas.addEventListener('pointerup',()=>mehka3D.drag=false);canvas.addEventListener('pointercancel',()=>mehka3D.drag=false);
+ canvas.addEventListener('wheel',e=>{e.preventDefault();mehka3D.zoom=Math.max(.72,Math.min(1.45,mehka3D.zoom*(e.deltaY>0?.94:1.06)));},{passive:false});
+ const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),d=Math.min(devicePixelRatio||1,2);canvas.width=w*d;canvas.height=h*d;canvas.style.width=w+'px';canvas.style.height=h+'px';mehka3D.ctx.setTransform(d,0,0,d,0,0);};
+ if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);resize();
+ const draw=()=>{mehka3D.raf=requestAnimationFrame(draw);if(mehka3D.auto&&!mehka3D.drag)mehka3D.angle+=.004;drawGarmentCanvas();};draw();
+ document.getElementById('designViewStatus').textContent='Offline 3D preview ready';
+}
+function drawGarmentCanvas(){
+ const c=mehka3D.canvas,ctx=mehka3D.ctx;if(!c||!ctx)return;const w=c.clientWidth||900,h=c.clientHeight||470;ctx.clearRect(0,0,w,h);
+ const bg=ctx.createRadialGradient(w*.5,h*.38,10,w*.5,h*.5,Math.max(w,h)*.7);bg.addColorStop(0,'#294666');bg.addColorStop(1,'#091321');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const cx=w/2,cy=h/2,scale=Math.min(w/900,h/650)*mehka3D.zoom;
+ ctx.save();ctx.translate(cx-w*.5,cy-h*.5);ctx.scale(scale,scale);ctx.translate(0,0);
+ const main=document.getElementById('designColor')?.value||'#244b78',accent=document.getElementById('designAccent')?.value||'#e6c477',type=document.getElementById('designGarment')?.value||'shirt',style=document.getElementById('designStyle')?.value||'classic';
+ const project=(x,y,z)=>{const a=mehka3D.angle,ca=Math.cos(a),sa=Math.sin(a),xx=x*ca-z*sa,zz=x*sa+z*ca,t=mehka3D.tilt,yy=y*Math.cos(t)-zz*Math.sin(t),zzz=y*Math.sin(t)+zz*Math.cos(t),sc=440/(5.4+zzz);return [450+xx*sc,320-yy*sc]};
+ const poly=(pts,fill,stroke=accent,lw=2)=>{ctx.beginPath();pts.forEach((p,i)=>{const q=project(...p);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();};
+ const line=(pts,color=accent,lw=3)=>{ctx.beginPath();pts.forEach((p,i)=>{const q=project(...p);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke();};
+ const shade=(hex,alpha)=>{ctx.globalAlpha=alpha;};
+ if(['shirt','tshirt','polo','jacket'].includes(type)){
+  const relaxed=style==='baggy'?1.15:style==='slim'?.88:1,ww=.62*relaxed;
+  const body=[[-ww,.78,.12],[-.34,.95,.12],[-.17,.82,.13],[0,.75,.13],[.17,.82,.13],[.34,.95,.12],[ww,.78,.12],[.57,-.85,.12],[-.57,-.85,.12]];
+  poly(body,main,'#72d7ff',3);
+  poly([[-.34,.95,.12],[-.18,1.12,.12],[0,.91,.14],[.18,1.12,.12],[.34,.95,.12],[.18,.76,.15],[0,.58,.16],[-.18,.76,.15]],'#163c60',accent,2);
+  const sleeveL=[[-.34,.94,.1],[-.58,.82,.08],[-.98,.35,.05],[-.8,.14,.08],[-.48,.48,.15],[-.25,.76,.15]],sleeveR=sleeveL.map(([x,y,z])=>[-x,y,z]);
+  poly(sleeveL,main,'#62caff',3);poly(sleeveR,main,'#62caff',3);
+  if(type==='shirt'||type==='polo'||type==='jacket'){
+   poly([[-.18,1.12,.16],[0,.91,.22],[.18,1.12,.16],[.1,.72,.2],[0,.62,.22],[-.1,.72,.2]],accent,'#fff0b5',1.5);
+   line([[0,.62,.22],[0,-.78,.18]],accent,3);for(let y=.38;y>-.48;y-=.22){const p=project(0,y,.23);ctx.beginPath();ctx.arc(p[0],p[1],3,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();}
+  }else{line([[-.16,.78,.18],[0,.58,.2],[.16,.78,.18]],accent,2);}
+  if(style==='cargo'||type==='jacket'){poly([[-.48,-.02,.2],[-.13,-.02,.2],[-.13,-.38,.2],[-.48,-.38,.2]],'#183c5e',accent,2);poly([[.13,-.02,.2],[.48,-.02,.2],[.48,-.38,.2],[.13,-.38,.2]],'#183c5e',accent,2);}
+  line([[-.56,-.84,.14],[.56,-.84,.14]],accent,3);
+ }else{
+  const wide=style==='baggy'?.45:style==='slim'?.25:.34,top=style==='baggy'?.72:.62;
+  poly([[-.46,top,.14],[.46,top,.14],[.42,.34,.14],[.12,.28,.14],[0,.3,.14],[-.12,.28,.14],[-.42,.34,.14]],main,'#72d7ff',3);
+  poly([[-.42,.34,.14],[-.06,.3,.14],[-.1,-.95,.12],[-.53,-.95,.12]],main,'#72d7ff',3);
+  poly([[.06,.3,.14],[.42,.34,.14],[.53,-.95,.12],[.1,-.95,.12]],main,'#72d7ff',3);
+  line([[-.46,top,.18],[.46,top,.18]],accent,3);line([[0,.3,.19],[0,-.55,.18]],accent,2);
+  if(type==='jeans'){line([[-.37,.2,.18],[-.22,-.08,.18],[-.22,-.32,.18]],accent,2);line([[.37,.2,.18],[.22,-.08,.18],[.22,-.32,.18]],accent,2);}
+  if(style==='cargo'){for(const x of [-.34,.34])poly([[x-.12,-.05,.2],[x+.12,-.05,.2],[x+.12,-.42,.2],[x-.12,-.42,.2]],'#183c5e',accent,2);}
+  line([[-.53,-.95,.14],[-.1,-.95,.14]],accent,3);line([[.1,-.95,.14],[.53,-.95,.14]],accent,3);
+ }
+ // floor glow and studio rings
+ ctx.restore();ctx.save();ctx.globalAlpha=.45;ctx.strokeStyle='#56caff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,h*.84,w*.19,h*.035,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.16;ctx.beginPath();ctx.ellipse(cx,h*.84,w*.27,h*.06,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+}
+let mehkaDesignPhotos=[];
+let designPreviewMode='model';
+function handleDesignPhotoUpload(files){
+ const incoming=Array.from(files||[]).filter(f=>f.type.startsWith('image/'));
+ const room=Math.max(0,12-mehkaDesignPhotos.length);
+ incoming.slice(0,room).forEach(file=>{const reader=new FileReader();reader.onload=()=>{mehkaDesignPhotos.push({name:file.name,dataUrl:String(reader.result)});renderDesignPhotoGallery();};reader.readAsDataURL(file);});
+ const input=document.getElementById('designPhotoUpload');if(input)input.value='';
+ if(incoming.length>room)alert('Ek design mein maximum 12 photos rakh sakte hain.');
+}
+function renderDesignPhotoGallery(){
+ const box=document.getElementById('designPhotoGallery');if(!box)return;
+ if(!mehkaDesignPhotos.length){box.innerHTML='<span class="design-tip">Abhi koi photo upload nahi hui.</span>';return;}
+ box.innerHTML=mehkaDesignPhotos.map((p,i)=>`<div class="design-photo-thumb ${i===0?'active':''}" onclick="selectDesignPhoto(${i})" title="${mensEscape(p.name)}"><img src="${p.dataUrl}" alt="${mensEscape(p.name)}"><button type="button" onclick="event.stopPropagation();removeDesignPhoto(${i})">×</button></div>`).join('');
+ selectDesignPhoto(0);
+}
+function selectDesignPhoto(index){const p=mehkaDesignPhotos[index];if(!p)return;const img=document.getElementById('designActivePhoto');if(img)img.src=p.dataUrl;document.querySelectorAll('.design-photo-thumb').forEach((el,i)=>el.classList.toggle('active',i===index));}
+function removeDesignPhoto(index){mehkaDesignPhotos.splice(index,1);renderDesignPhotoGallery();}
+function setDesignPreviewMode(mode){designPreviewMode=mode;const model=mode==='model';document.getElementById('mehka3dViewport').classList.toggle('hidden',!model);document.getElementById('designPhotoReference').classList.toggle('hidden',model);document.getElementById('designModelViewBtn').classList.toggle('active',model);document.getElementById('designMannequinViewBtn').classList.toggle('active',!model);document.getElementById('designViewStatus').textContent=model?'Interactive garment model':'Mannequin + uploaded photo reference';if(!model&&mehkaDesignPhotos.length)selectDesignPhoto(0);}
+function build3DGarment(){init3DStudio();document.getElementById('designViewStatus').textContent='Offline 3D preview · '+(document.getElementById('designGarment')?.value||'garment').toUpperCase();}
+function rotateDesign(dir){mehka3D.angle+=dir*Math.PI/4;drawGarmentCanvas();}
+function toggleDesignRotation(){mehka3D.auto=!mehka3D.auto;document.getElementById('designRotateBtn').textContent='Auto Rotate: '+(mehka3D.auto?'On':'Off');}
+function resetDesignCamera(){mehka3D.angle=0;mehka3D.tilt=0;mehka3D.zoom=1;}
+function designPayload(){return{id:'d_'+Date.now(),name:document.getElementById('designName').value||'Untitled Design',garment:document.getElementById('designGarment').value,color:document.getElementById('designColor').value,accent:document.getElementById('designAccent').value,style:document.getElementById('designStyle').value,notes:document.getElementById('designNotes').value,photoNames:mehkaDesignPhotos.map(p=>p.name),updatedAt:new Date().toISOString()};}
+function getDesignDrafts(){try{return JSON.parse(localStorage.getItem('mehka_3d_design_drafts')||'[]');}catch(e){return[];}}
+function renderDesignDrafts(){const el=document.getElementById('savedDesignList');if(!el)return;const a=getDesignDrafts();el.innerHTML=a.length?a.map(d=>`<div class="design-draft"><div><strong>${mensEscape(d.name)}</strong><div style="font-size:10px;color:#91a5c0">${mensEscape(d.garment)} · ${mensEscape(d.style)}</div></div><button type="button" onclick="load3DDesign('${d.id}')">Load</button></div>`).join(''):'<p>No saved drafts yet.</p>';}
+function save3DDesign(){const d=designPayload(),a=getDesignDrafts();a.unshift(d);try{localStorage.setItem('mehka_3d_design_drafts',JSON.stringify(a.slice(0,50)));renderDesignDrafts();alert('Design draft saved on this device.');}catch(e){alert('Draft save nahi ho saka: '+e.message);}}
+function load3DDesign(id){const d=getDesignDrafts().find(x=>x.id===id);if(!d)return;document.getElementById('designName').value=d.name;document.getElementById('designGarment').value=d.garment;document.getElementById('designColor').value=d.color;document.getElementById('designAccent').value=d.accent;document.getElementById('designStyle').value=d.style;document.getElementById('designNotes').value=d.notes||'';build3DGarment();}
+function export3DDesign(){const b=new Blob([JSON.stringify(designPayload(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='MEHKA_Design_'+Date.now()+'.json';a.click();URL.revokeObjectURL(u);}
+function updateConnectionStatus(){const el=document.getElementById('connectionStatus');if(!el)return;const online=navigator.onLine;el.textContent=online?'Online · Cloud database available':'Offline · 3D Studio and saved drafts work; cloud records need internet';el.classList.toggle('offline',!online);}
+window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);document.addEventListener('DOMContentLoaded',updateConnectionStatus);
+
+
+</script>
 </body>
