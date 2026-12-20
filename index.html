@@ -1228,9 +1228,13 @@ async function loadMensProducts() {
   list.innerHTML = '<tr><td colspan="6">Loading products...</td></tr>';
 
   try {
+    const {data:userData,error:userError}=await db.auth.getUser();
+    if(userError) throw userError;
+    if(!userData.user) throw new Error("Please login again.");
     const {data, error} = await db
       .from("products")
       .select("*")
+      .eq("owner_id", userData.user.id)
       .eq("department", "Mens")
       .order("created_at", {ascending:false});
 
@@ -1239,6 +1243,7 @@ async function loadMensProducts() {
     mensProductsCache = data || [];
     renderMensProducts(mensProductsCache);
     await loadMensVariants();
+    renderMensProducts(mensProductsCache);
 
   } catch(error) {
     list.innerHTML =
@@ -1262,7 +1267,7 @@ function renderMensProducts(products) {
       <tr>
         <td>${mensEscape(p.name)}</td>
         <td>${mensEscape(p.category)}</td>
-        <td>${mensEscape(p.size)} / ${mensEscape(p.color)}</td>
+        <td>${mensEscape((mensVariantsCache||[]).filter(v=>String(v.product_id)===String(p.id)).map(v=>v.size||"-").filter((v,i,a)=>a.indexOf(v)===i).join(", ") || p.size || "-")} / ${mensEscape((mensVariantsCache||[]).filter(v=>String(v.product_id)===String(p.id)).map(v=>v.color||"-").filter((v,i,a)=>a.indexOf(v)===i).join(", ") || p.color || "-")}</td>
         <td>PKR ${Number(p.cost_price).toLocaleString()}</td>
         <td>PKR ${Number(p.sale_price).toLocaleString()}</td>
         <td>${Number(p.stock_qty)}</td>
@@ -1740,6 +1745,7 @@ document.getElementById("kidsProductForm").addEventListener("submit", async func
 /* ALL PRODUCTS INVENTORY */
 
 let allProductsCache = [];
+let allProductVariants = [];
 
 async function loadAllProducts() {
   const list = document.getElementById("allProductsList");
@@ -1747,14 +1753,19 @@ async function loadAllProducts() {
   list.innerHTML = '<tr><td colspan="7">Loading products...</td></tr>';
 
   try {
+    const {data:userData,error:userError}=await db.auth.getUser();
+    if(userError) throw userError;
+    if(!userData.user) throw new Error("Please login again.");
     const { data, error } = await db
       .from("products")
       .select("*")
+      .eq("owner_id", userData.user.id)
       .order("created_at", { ascending: false });
-
     if (error) throw error;
-
     allProductsCache = data || [];
+    const ids=allProductsCache.map(p=>p.id);
+    allProductVariants=[];
+    if(ids.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).in("product_id",ids);if(vr.error)throw vr.error;allProductVariants=vr.data||[];}
     renderAllProducts(allProductsCache);
 
   } catch (error) {
@@ -1779,7 +1790,7 @@ function renderAllProducts(products) {
         <td>${mensEscape(p.department)}</td>
         <td>${mensEscape(p.name)}</td>
         <td>${mensEscape(p.category)}</td>
-        <td>${mensEscape(p.size)} / ${mensEscape(p.color)}</td>
+        <td>${mensEscape((allProductVariants||[]).filter(v=>String(v.product_id)===String(p.id)).map(v=>v.size||"-").filter((v,i,a)=>a.indexOf(v)===i).join(", ") || p.size || "-")} / ${mensEscape((allProductVariants||[]).filter(v=>String(v.product_id)===String(p.id)).map(v=>v.color||"-").filter((v,i,a)=>a.indexOf(v)===i).join(", ") || p.color || "-")}</td>
         <td>PKR ${Number(p.cost_price).toLocaleString()}</td>
         <td>PKR ${Number(p.sale_price).toLocaleString()}</td>
         <td>${Number(p.stock_qty)}</td>
@@ -1819,8 +1830,8 @@ async function loadSalesModule(){
  let variants=[];
  if(ids.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).in("product_id",ids).eq("active",true);if(vr.error){if(message)message.textContent="Variants error: "+vr.error.message;return;}variants=vr.data||[];}
  const hasVariant=new Set(variants.map(v=>String(v.product_id)));
- saleProducts=variants.filter(v=>Number(v.stock_qty)>0).map(v=>{const p=products.find(x=>x.id===v.product_id)||{};return {id:p.id,variant_id:v.id,name:p.name,department:p.department,sku:v.sku,barcode:v.sku,size:v.size,color:v.color,cost_price:Number(v.cost_price||0),sale_price:Number(v.sale_price||0),stock_qty:Number(v.stock_qty||0)};});
- (products||[]).filter(p=>!hasVariant.has(String(p.id))&&Number(p.stock_qty)>0).forEach(p=>saleProducts.push({...p,variant_id:null}));
+ saleProducts=variants.map(v=>{const p=products.find(x=>x.id===v.product_id)||{};return {id:p.id,variant_id:v.id,name:p.name,department:p.department,sku:v.sku,barcode:v.sku,size:v.size,color:v.color,cost_price:Number(v.cost_price||0),sale_price:Number(v.sale_price||0),stock_qty:Number(v.stock_qty||0)};});
+ (products||[]).filter(p=>!hasVariant.has(String(p.id))).forEach(p=>saleProducts.push({...p,variant_id:null}));
  const {data:customers,error:customerError}=await db.from("customers").select("id,name,phone").order("name");
  if(customerError){if(message)message.textContent="Customers error: "+customerError.message;return;} saleCustomers=customers||[];
  const ps=document.getElementById("saleProduct"),cs=document.getElementById("saleCustomer");
@@ -3120,4 +3131,5 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('MEHKA app install support:', err)));
 }
 </script>
+<script>/* MEHKA V2 safe correction build */</script>
 </body>
