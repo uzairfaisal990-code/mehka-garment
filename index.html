@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MEHKA Garments | Premium Neon 3D</title>
+<title>MEHKA GARMENTS</title>
+<meta name="theme-color" content="#050b16">
+<meta name="description" content="MEHKA Garments business management app">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/mehka-icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/mehka-icon-192.png">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
@@ -41,82 +46,27 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
  .panel{padding:15px}
 }
 
-/* ===== MEHKA VIP DESIGN SYSTEM (visual-only layer; existing business logic preserved) ===== */
-:root{
-  --mh-bg:#080d18;--mh-panel:#111b2d;--mh-panel2:#16243a;--mh-line:rgba(157,180,220,.16);
-  --mh-text:#edf3ff;--mh-muted:#9eacc5;--mh-gold:#e6c477;--mh-blue:#48b8ff;
-  --mh-glow:0 0 22px rgba(72,184,255,.14),0 12px 34px rgba(0,0,0,.25);
-}
-html{scroll-behavior:smooth}
-body{font-family:Inter,"Segoe UI",Arial,sans-serif!important;background:radial-gradient(ellipse at 15% 0%,#172b49 0%,transparent 42%),radial-gradient(ellipse at 95% 10%,#17213d 0%,transparent 35%),var(--mh-bg)!important;color:var(--mh-text)!important;min-height:100vh}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(135deg,rgba(230,196,119,.025),transparent 45%,rgba(72,184,255,.035))}
-header{background:linear-gradient(110deg,#111a2c 0%,#172b49 55%,#1b2340 100%)!important;border-bottom:1px solid rgba(230,196,119,.35);padding:23px clamp(16px,4vw,48px)!important;box-shadow:0 12px 36px #0006;position:relative;overflow:hidden}
-header:after{content:"";position:absolute;width:340px;height:340px;right:-100px;top:-210px;border:1px solid rgba(230,196,119,.22);border-radius:50%;box-shadow:0 0 0 28px rgba(230,196,119,.025),0 0 0 58px rgba(230,196,119,.02)}
-header h1{font-size:clamp(25px,3vw,36px)!important;letter-spacing:3px;color:#f4d994;text-shadow:0 0 18px #e6c47755}
-header p{color:#b9c8e0!important;letter-spacing:.5px}
-main{max-width:1500px!important;margin:22px auto!important;padding:clamp(12px,2.4vw,30px)!important}
-.panel,.mens-panel,.card{background:linear-gradient(145deg,rgba(22,36,58,.96),rgba(13,23,39,.97))!important;color:var(--mh-text)!important;border:1px solid var(--mh-line)!important;border-radius:18px!important;box-shadow:var(--mh-glow)!important}
-.panel,.mens-panel{padding:clamp(16px,2vw,26px)!important;margin-bottom:18px!important}
-.card{position:relative;overflow:hidden;padding:22px!important;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
-.card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(var(--mh-gold),var(--mh-blue));opacity:.9}
-.card:after{content:"";position:absolute;width:120px;height:120px;right:-55px;top:-60px;border-radius:50%;background:radial-gradient(circle,rgba(72,184,255,.14),transparent 70%)}
-.card:hover{transform:translateY(-4px);border-color:rgba(72,184,255,.5)!important;box-shadow:0 0 25px rgba(72,184,255,.18),0 16px 36px #0005!important}
-.card h3{color:#aebdd5!important;text-transform:uppercase;letter-spacing:1.1px;font-size:11px!important}
-.card p{color:#f5d991!important;font-size:clamp(21px,2.2vw,29px)!important;text-shadow:0 0 15px rgba(230,196,119,.15)}
-h2{color:#f3d58f;letter-spacing:.3px}
-h3{color:#dce8fb}
-p,label,small{color:#b7c5dc}
-nav{position:sticky;top:8px;z-index:20;gap:9px!important;padding:10px!important;margin:16px 0 22px!important;background:rgba(7,13,24,.82);backdrop-filter:blur(16px);border:1px solid var(--mh-line);border-radius:16px;box-shadow:0 10px 30px #0005}
-button{background:linear-gradient(120deg,#193b5d,#17628b)!important;color:#f5f8ff!important;border:1px solid rgba(93,190,255,.35)!important;border-radius:10px!important;padding:11px 17px!important;font-weight:650!important;letter-spacing:.2px;box-shadow:0 5px 15px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.08);transition:all .2s ease!important}
-button:hover{transform:translateY(-2px);border-color:#e6c477!important;box-shadow:0 0 8px rgba(72,184,255,.5),0 0 22px rgba(72,184,255,.22),0 8px 20px #0005!important}
-button:active{transform:translateY(0) scale(.98);box-shadow:0 0 16px rgba(230,196,119,.45)!important}
-nav button{background:rgba(26,43,68,.9)!important;color:#cbd8ed!important;border:1px solid rgba(157,180,220,.17)!important}
-nav button.active{background:linear-gradient(115deg,#785d2b,#b58d48)!important;color:#fff!important;border-color:#f2d38e!important;box-shadow:0 0 10px rgba(230,196,119,.45),0 0 24px rgba(230,196,119,.2)!important}
-input,select,textarea{background:#0b1423!important;color:#eef4ff!important;border:1px solid #344760!important;border-radius:10px!important;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--mh-blue)!important;box-shadow:0 0 0 3px rgba(72,184,255,.13),0 0 16px rgba(72,184,255,.12)!important}
-input::placeholder,textarea::placeholder{color:#71829e!important}
-table{border-collapse:separate!important;border-spacing:0!important;overflow:hidden;border:1px solid var(--mh-line);border-radius:12px}
-th{background:#1b2c46!important;color:#f0d28d!important;text-transform:uppercase;font-size:11px;letter-spacing:.8px}
-td{background:rgba(13,23,39,.72);color:#d7e2f4;border-bottom:1px solid rgba(157,180,220,.1)!important}
-tr:hover td{background:rgba(39,68,101,.5)}
-.hidden{display:none!important}
-#message,.mens-message{color:#ff9c9c}
-#login{max-width:520px;margin:8vh auto;padding:32px!important}
-#login h2{font-size:27px}
-#login button{min-width:130px}
-#dashboardModule>.cards{margin:12px 0 20px}
-#dashboardModule .panel{margin-top:18px}
-.table-wrap{border-radius:12px}
-#vipHero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:190px;padding:clamp(22px,4vw,42px);margin:4px 0 20px;border-radius:22px;border:1px solid rgba(230,196,119,.35);background:radial-gradient(circle at 82% 35%,rgba(72,184,255,.23),transparent 27%),linear-gradient(115deg,#111b2d 0%,#1b3150 54%,#262542 100%);box-shadow:0 18px 45px #0006,inset 0 1px rgba(255,255,255,.08)}
-#vipHero:after{content:"";position:absolute;width:250px;height:250px;right:5%;top:-90px;border:1px solid rgba(230,196,119,.28);border-radius:50%;box-shadow:0 0 0 22px rgba(230,196,119,.035),0 0 0 48px rgba(72,184,255,.035),inset 0 0 45px rgba(72,184,255,.08)}
-#vipHero .hero-copy{position:relative;z-index:1;max-width:680px}
-#vipHero .eyebrow{color:#e8c77f;text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:800}
-#vipHero h2{font-size:clamp(26px,4vw,42px);margin:10px 0;color:#fff;letter-spacing:1px;text-shadow:0 0 20px #e6c47735}
-#vipHero p{font-size:14px;line-height:1.7;color:#c1d0e5;margin:0}
-#vipHero .hero-mark{position:relative;z-index:1;flex:0 0 auto;width:116px;height:116px;border-radius:28px;display:grid;place-items:center;border:1px solid rgba(230,196,119,.5);background:linear-gradient(145deg,rgba(230,196,119,.15),rgba(72,184,255,.1));color:#f1d28c;font-size:36px;font-weight:900;letter-spacing:2px;transform:rotate(6deg);box-shadow:0 0 34px rgba(230,196,119,.12),inset 0 0 25px rgba(255,255,255,.05)}
-.module>h2{padding:10px 0 14px;border-bottom:1px solid var(--mh-line)}
-@media(max-width:680px){#vipHero{min-height:0;align-items:flex-start}#vipHero .hero-mark{width:72px;height:72px;font-size:23px;border-radius:20px}nav{position:relative;top:auto}nav button{flex:1 1 125px}th,td{padding:9px;font-size:12px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
-
-
-#vipHero{isolation:isolate}
-#vipHero:before{content:"";position:absolute;inset:-40%;z-index:0;background:conic-gradient(from 0deg,transparent 0 72%,rgba(72,184,255,.12),transparent 82%);animation:heroSweep 16s linear infinite;pointer-events:none}
-@keyframes heroSweep{to{transform:rotate(360deg)}}
-.hero-visual{position:relative;z-index:1;width:210px;height:205px;flex:0 0 210px;display:grid;place-items:center;perspective:800px}
-.hero-shirt{position:relative;z-index:2;width:150px;height:165px;filter:drop-shadow(0 0 16px rgba(72,184,255,.5));animation:shirtFloat 4s ease-in-out infinite,shirtTurn 9s ease-in-out infinite;transform-style:preserve-3d}
-.hero-orbit{position:absolute;width:174px;height:174px;border:1px solid rgba(72,184,255,.45);border-radius:50%;box-shadow:0 0 18px rgba(72,184,255,.15),inset 0 0 18px rgba(72,184,255,.1);transform:rotateX(68deg) rotateZ(-20deg);animation:orbitSpin 10s linear infinite}
-.orbit-two{width:194px;height:194px;border-color:rgba(230,196,119,.5);transform:rotateY(68deg) rotateZ(24deg);animation-direction:reverse;animation-duration:14s}
-.hero-visual-label{position:absolute;bottom:0;right:-6px;color:#f1d28c;font-weight:900;font-size:13px;letter-spacing:3px;text-align:right;text-shadow:0 0 12px #e6c47766}
-.hero-visual-label small{font-size:8px;letter-spacing:2px;color:#8fdcff}
-@keyframes shirtFloat{0%,100%{transform:translateY(2px) rotateY(-12deg) rotateZ(-2deg)}50%{transform:translateY(-9px) rotateY(12deg) rotateZ(2deg)}}
-@keyframes shirtTurn{0%,100%{filter:drop-shadow(0 0 12px rgba(72,184,255,.4))}50%{filter:drop-shadow(0 0 25px rgba(230,196,119,.55))}}
-@keyframes orbitSpin{to{rotate:360deg}}
-#connectionStatus{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:6px 10px;border-radius:99px;background:#0b1728;border:1px solid rgba(130,190,240,.25);font-size:11px;color:#a9c8e7}
-#connectionStatus:before{content:"";width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 9px #4ade80}
-#connectionStatus.offline:before{background:#fbbf24;box-shadow:0 0 9px #fbbf24}
-#mehka3dViewport{position:relative}
-#mehka3dViewport canvas{touch-action:none}
-@media(max-width:680px){.hero-visual{width:100%;height:145px;flex-basis:100%;transform:scale(.82);margin-top:-8px}#vipHero{flex-wrap:wrap}}
+/* MEHKA MOBILE PREMIUM THEME — presentation layer only; business logic untouched */
+:root{color-scheme:dark;--bg:#050a14;--panel:#0b1424;--panel2:#101e33;--blue:#168cff;--cyan:#18caff;--text:#f2f7ff;--muted:#a8b8cf;--red:#ed2437;--line:rgba(54,165,255,.38);--glow:0 0 18px rgba(0,139,255,.18),0 12px 32px rgba(0,0,0,.35)}
+html{background:var(--bg);scroll-behavior:smooth}body{background:radial-gradient(ellipse at 50% -15%,#102b50 0,transparent 48%),linear-gradient(145deg,#050912,#071426 58%,#030711)!important;color:var(--text)!important;font-family:Inter,"Segoe UI",Arial,sans-serif!important;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(0,132,255,.035) 50%,transparent 75%)}
+header{position:relative;overflow:hidden;background:linear-gradient(105deg,#030711,#091a31 65%,#071020)!important;border-bottom:1px solid rgba(24,170,255,.5);box-shadow:0 8px 30px #0009,0 1px 18px #087fff22;padding:20px clamp(14px,3vw,34px)!important}
+header:after{content:"";position:absolute;right:-90px;top:-160px;width:270px;height:270px;border:1px solid #168cff55;border-radius:50%;box-shadow:0 0 0 24px #168cff0b,0 0 0 52px #168cff08;pointer-events:none}
+header h1{position:relative;z-index:1;color:#f7faff!important;font-size:clamp(20px,3vw,29px)!important;letter-spacing:2px;text-shadow:0 0 15px #168cff55}
+header p{position:relative;z-index:1;color:#9fcfff!important;letter-spacing:2px;font-size:10px!important;font-weight:700}.brand-m{color:#fff}.brand-g{color:#f22b42;text-shadow:0 0 12px #f22b4266;margin-right:8px}
+main{max-width:1450px!important;margin:16px auto!important;padding:clamp(10px,2vw,24px)!important}
+.panel,.mens-panel,.card{background:linear-gradient(145deg,rgba(15,29,49,.98),rgba(7,15,28,.98))!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--glow)!important}
+.panel,.mens-panel{padding:clamp(14px,2vw,22px)!important;margin-bottom:16px!important}.card{position:relative;overflow:hidden;padding:18px!important;min-width:0;transition:transform .2s,border-color .2s,box-shadow .2s}.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#16caff,#087bff)}.card:after{content:"";position:absolute;right:-50px;top:-60px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#168cff26,transparent 68%)}.card:hover{transform:translateY(-2px);border-color:#1aaeff!important;box-shadow:0 0 22px #078dff30,0 14px 32px #0008!important}
+.card h3{color:#a9c7e9!important;font-size:12px!important;letter-spacing:.7px;text-transform:uppercase}.card p{color:#fff!important;font-size:clamp(20px,2vw,28px)!important;text-shadow:0 0 14px #168cff55}
+h2,h3{color:#eaf5ff}p,label,small{color:var(--muted)}#login{max-width:520px;margin:7vh auto!important;padding:clamp(20px,4vw,34px)!important}#login h2{font-size:25px;color:white}#login button{min-width:125px}
+button{background:linear-gradient(120deg,#0757a8,#087fcb 60%,#07549b)!important;color:#fff!important;border:1px solid #28aaff99!important;border-radius:10px!important;padding:11px 16px!important;font-weight:700!important;box-shadow:0 0 12px #078cff24,inset 0 1px #ffffff20!important;transition:all .18s ease!important}button:hover{transform:translateY(-1px);border-color:#51d6ff!important;box-shadow:0 0 9px #0ba9ff88,0 0 22px #087fff44!important}button:disabled{opacity:.5!important}
+nav{display:flex;flex-wrap:nowrap;gap:8px!important;margin:14px 0 20px!important;padding:9px!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;background:rgba(3,10,21,.92);border:1px solid #168cff55;border-radius:14px;box-shadow:0 8px 24px #0008;position:sticky;top:6px;z-index:30;backdrop-filter:blur(14px)}nav button{flex:0 0 auto;background:#0d2038!important;color:#cde8ff!important;border-color:#167dc855!important;padding:10px 13px!important;font-size:12px!important}nav button:focus,nav button:active{background:linear-gradient(120deg,#0757a8,#087fcb)!important}
+input,select,textarea{background:#071323!important;color:#f2f7ff!important;border:1px solid #294866!important;border-radius:9px!important;min-height:42px}input:focus,select:focus,textarea:focus{outline:none;border-color:#18baff!important;box-shadow:0 0 0 3px #168cff22,0 0 14px #168cff22!important}input::placeholder,textarea::placeholder{color:#748ba7!important}select option{background:#0b1728;color:#fff}
+table{border-collapse:separate!important;border-spacing:0!important;border:1px solid #1d4163;border-radius:11px;overflow:hidden}th{background:#102b49!important;color:#8edcff!important;border-bottom:1px solid #168cff66!important;font-size:11px;text-transform:uppercase;letter-spacing:.5px}td{background:#091626!important;color:#dceaff!important;border-bottom:1px solid #19314a!important}tr:nth-child(even) td{background:#0c1b2d!important}.table-wrap{max-width:100%;overflow-x:auto;border-radius:11px}
+.module>h2{padding-bottom:12px;border-bottom:1px solid #168cff44}.mens-panel label{color:#c8d9ef!important}.hidden{display:none!important}#message,.mens-message{color:#ff9ca8!important}
+@media(max-width:700px){main{margin:8px auto!important;padding:9px!important}.panel,.mens-panel{border-radius:13px!important}.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.card{padding:13px!important;border-radius:13px!important}.card h3{font-size:10px!important;line-height:1.35}.card p{font-size:19px!important;overflow-wrap:anywhere}nav{margin:10px 0 15px!important;top:0;border-radius:0 0 13px 13px}nav button{font-size:11px!important;padding:9px 11px!important}.mens-fields{grid-template-columns:1fr!important}th,td{padding:8px!important;font-size:11px!important}#login{margin:6vh 5px!important}.panel>h2{font-size:20px}}
+@media(max-width:360px){.cards{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 </style>
 </head>
@@ -124,8 +74,8 @@ tr:hover td{background:rgba(39,68,101,.5)}
 <body>
 
 <header>
-<h1>MEHKA Garments</h1>
-<p>MEHKA Garments Management System · VIP 3D Studio Edition</p>
+<h1><span class="brand-m">M</span><span class="brand-g">G</span> MEHKA GARMENTS</h1>
+<p>SMART BUSINESS · SMART CHOICE</p>
 </header>
 
 <main>
@@ -133,7 +83,7 @@ tr:hover td{background:rgba(39,68,101,.5)}
 <!-- OWNER LOGIN -->
 <section id="login" class="panel">
 <h2>Owner Login</h2>
-<p>Login to your private business dashboard. 3D Studio and saved design drafts are available offline after the app is opened.</p>
+<p>Login to your private business dashboard.</p>
 <input id="email" type="email" placeholder="Owner Email">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn" onclick="loginUser()">Login</button>
@@ -143,25 +93,10 @@ tr:hover td{background:rgba(39,68,101,.5)}
 <!-- MAIN APPLICATION -->
 <section id="dashboard" class="hidden">
 
-<div id="vipHero">
-  <div class="hero-copy">
-    <div class="eyebrow">Premium Garment Management Suite</div>
-    <h2>MEHKA <span style="color:#e6c477">GARMENTS</span></h2>
-    <p>One elegant workspace for your catalogue, retail sales, inventory, suppliers and business performance.</p>
-    <div id="connectionStatus">Online · Cloud database connected when signed in</div>
-    <div style="margin-top:18px"><button onclick="logoutUser()">Logout Securely</button></div>
-  </div>
-  <div class="hero-visual" aria-label="Animated 3D garment brand visual">
-    <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
-    <svg class="hero-shirt" viewBox="0 0 220 240" role="img" aria-label="Stylized 3D shirt">
-      <defs><linearGradient id="shirtGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5bd0ff"/><stop offset=".48" stop-color="#1c6698"/><stop offset="1" stop-color="#102b4a"/></linearGradient><linearGradient id="shirtGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b8"/><stop offset="1" stop-color="#bd9146"/></linearGradient></defs>
-      <path d="M70 28 L91 16 Q110 31 129 16 L151 28 L207 68 L178 111 L155 95 L161 220 L59 220 L65 95 L42 111 L13 68 Z" fill="url(#shirtGrad)" stroke="#75d9ff" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M91 16 L110 49 L129 16 L143 27 L110 70 L77 27 Z" fill="url(#shirtGold)" stroke="#f4d894" stroke-width="2"/>
-      <path d="M110 70 L110 218" stroke="#f4d894" stroke-width="3" stroke-dasharray="3 8"/>
-      <path d="M62 128 Q82 119 99 130 L99 163 L63 163 Z M121 130 Q139 119 158 128 L157 163 L121 163 Z" fill="#17456c" stroke="#e6c477" stroke-width="2"/>
-      <path d="M59 220 L161 220" stroke="#e6c477" stroke-width="4"/>
-    </svg><div class="hero-visual-label">MEHKA<br><small>DESIGN STUDIO</small></div>
-  </div>
+<div class="panel">
+<h2>MEHKA Garments Dashboard</h2>
+<p>Welcome to your business management system.</p>
+<button onclick="logoutUser()">Logout</button>
 </div>
 
 <!-- NAVIGATION -->
@@ -180,7 +115,6 @@ tr:hover td{background:rgba(39,68,101,.5)}
 <button onclick="showModule('staff')">Staff & Salary</button>
 <button onclick="showModule('reports')">Reports</button>
 <button onclick="showModule('cash')">Cash Management</button>
-<button onclick="showModule('designStudio')">3D Design Studio</button>
 </nav>
  
 <!-- DASHBOARD MODULE -->
@@ -198,65 +132,6 @@ tr:hover td{background:rgba(39,68,101,.5)}
 <p id="catalogSetupStatus">MEHKA Garments management system.</p>
 </div>
 </section>
-
-
-<section id="designStudioModule" class="module hidden">
-<h2>MEHKA 3D Garment Design Studio</h2>
-<p>Garment ka 3D preview dekhein, colour aur style customize karein, aur design drafts save karein.</p>
-<div class="design-layout">
- <div class="design-view-panel">
-  <div class="design-view-head"><span>LIVE 3D PREVIEW</span><span id="designViewStatus">Loading 3D...</span></div>
-  <div id="mehka3dViewport" aria-label="Interactive 3D garment preview"></div>
-  <div class="design-view-actions">
-   <button type="button" onclick="rotateDesign(-1)">↶ Rotate</button>
-   <button type="button" onclick="toggleDesignRotation()" id="designRotateBtn">Auto Rotate: On</button>
-   <button type="button" onclick="rotateDesign(1)">Rotate ↷</button>
-   <button type="button" onclick="resetDesignCamera()">Reset View</button>
-  </div>
-  <p class="design-tip">Model ko mouse ya finger se drag karke ghumayein; wheel/pinch se zoom karein.</p>
- </div>
- <div class="design-controls">
-  <div class="design-control-card">
-   <h3>Design Details</h3>
-   <label>Design Name</label><input id="designName" placeholder="MEHKA Signature Shirt">
-   <label>Garment Type</label><select id="designGarment" onchange="build3DGarment()">
-    <option value="shirt">Formal Shirt</option><option value="tshirt">T-Shirt</option><option value="polo">Polo T-Shirt</option>
-    <option value="jeans">Jeans</option><option value="pants">Cotton Pant</option><option value="trouser">Trouser</option><option value="jacket">Jacket</option>
-   </select>
-   <label>Main Colour</label><input id="designColor" type="color" value="#244b78" oninput="build3DGarment()">
-   <label>Accent / Stitch Colour</label><input id="designAccent" type="color" value="#e6c477" oninput="build3DGarment()">
-   <label>Style</label><select id="designStyle" onchange="build3DGarment()">
-    <option value="classic">Classic</option><option value="slim">Modern Fit</option><option value="baggy">Baggy / Relaxed</option><option value="cargo">Cargo Pocket Style</option>
-   </select>
-   <label>Design Notes</label><textarea id="designNotes" rows="3" placeholder="Collar, pockets, buttons, print, stitching details..."></textarea>
-   <div class="design-action-row"><button type="button" onclick="save3DDesign()">Save Draft</button><button type="button" onclick="export3DDesign()">Export Design JSON</button></div>
-  </div>
-  <div class="design-control-card"><h3>Saved Design Drafts</h3><div id="savedDesignList"><p>No saved drafts yet.</p></div>
-   <p class="design-tip">3D preview aur drafts offline bhi chalte hain. Sales/stock/customer records cloud database mein save karne ke liye internet zaroori hai.</p>
-  </div>
- </div>
-</div>
-</section>
-<style>
-.design-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:18px;align-items:start}
-.design-view-panel,.design-control-card{background:linear-gradient(145deg,#14233a,#0c1627);border:1px solid rgba(157,180,220,.18);border-radius:18px;padding:16px;box-shadow:0 12px 34px #0005}
-.design-view-head{display:flex;justify-content:space-between;gap:12px;color:#e9ce91;font-size:11px;font-weight:800;letter-spacing:1.5px}
-#designViewStatus{color:#82cfff}
-#mehka3dViewport{height:470px;min-height:340px;margin-top:12px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#243d5d,#101b2c 58%,#09111e);border:1px solid rgba(130,190,240,.17);touch-action:none}
-#mehka3dViewport canvas{display:block;width:100%;height:100%;outline:none}
-.design-view-actions,.design-action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.design-view-actions button,.design-action-row button{font-size:12px!important;padding:9px 12px!important}
-.design-controls{display:grid;gap:14px}
-.design-control-card h3{color:#f0d28d;margin-top:0}
-.design-control-card label{display:block;margin:11px 0 5px;color:#b9c8df;font-size:12px}
-.design-control-card input,.design-control-card select,.design-control-card textarea{width:100%;padding:10px;box-sizing:border-box}
-.design-control-card input[type=color]{height:43px;padding:4px}
-.design-tip{font-size:11px;color:#92a6c2;line-height:1.6}
-.design-draft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;margin:7px 0;border:1px solid rgba(157,180,220,.16);border-radius:10px;background:#0b1728}
-.design-draft strong{font-size:12px;color:#e6edf9}
-.design-draft button{padding:6px 9px!important;font-size:11px!important}
-@media(max-width:850px){.design-layout{grid-template-columns:1fr}#mehka3dViewport{height:390px}}
-</style>
 
 <!-- MENS MODULE -->
 <section id="mensModule" class="module hidden">
@@ -3215,11 +3090,9 @@ async function loadBabyProducts(){
  const byId=new Map(products.map(p=>[p.id,p]));list.innerHTML=(vr.data||[]).map(v=>{const p=byId.get(v.product_id)||{};return `<tr><td>${mensEscape(p.name)}</td><td>${mensEscape(v.size)}</td><td>${mensEscape(v.color)}</td><td>PKR ${Number(v.cost_price||0).toLocaleString()}</td><td>PKR ${Number(v.sale_price||0).toLocaleString()}</td><td>${Number(v.stock_qty||0)}</td><td>${mensEscape(v.sku)}</td></tr>`;}).join('')||'<tr><td colspan="7">No variants found.</td></tr>';
 }
 async function showModule(moduleName){
- document.querySelectorAll('#dashboard nav button').forEach(b=>b.classList.toggle('active', (b.getAttribute('onclick')||'').includes("'"+moduleName+"'")));
  document.querySelectorAll('#dashboard .module').forEach(m=>m.classList.add('hidden'));
  const target=document.getElementById(moduleName+'Module');if(!target){alert('Module not found: '+moduleName);return;}target.classList.remove('hidden');
  if(moduleName==='dashboard')await loadDashboard();
- if(moduleName==='designStudio'){init3DStudio();renderDesignDrafts();}
  if(moduleName==='mens'){await loadSuppliersModule();await loadMensProducts();}
  if(moduleName==='ladies'){await loadSuppliersModule();await loadLadiesProducts();}
  if(moduleName==='kids'){await loadSuppliersModule();await loadKidsProducts();}
@@ -3240,72 +3113,11 @@ function showDashboard(){
   (async()=>{try{await ensureMehkaSuppliers();await migrateLegacyKidsDepartment();await importDepartmentCatalog('Mens');await importDepartmentCatalog('Boys');await importDepartmentCatalog('Baby');if(status)status.textContent='Confirmed Mens, Boys and Baby catalogues synced. Set retail sale prices and enter opening stock before checkout.';await loadDashboard();}catch(e){if(status)status.textContent='Catalogue sync issue: '+e.message;console.error(e);}})();}
 }
 
-
-// ===== SELF-CONTAINED OFFLINE CANVAS 3D GARMENT STUDIO =====
-let mehka3D={canvas:null,ctx:null,angle:0,tilt:0,auto:true,drag:false,lastX:0,lastY:0,zoom:1,raf:0};
-function init3DStudio(){
- const host=document.getElementById('mehka3dViewport');if(!host||mehka3D.canvas)return;
- const canvas=document.createElement('canvas');canvas.width=900;canvas.height=650;canvas.setAttribute('aria-label','Interactive 3D garment preview');host.innerHTML='';host.appendChild(canvas);mehka3D.canvas=canvas;mehka3D.ctx=canvas.getContext('2d');
- const point=(x,y,z)=>{const a=mehka3D.angle,ca=Math.cos(a),sa=Math.sin(a),xt=x*ca-z*sa,zt=x*sa+z*ca,tilt=mehka3D.tilt;const yt=y*Math.cos(tilt)-zt*Math.sin(tilt),zz=y*Math.sin(tilt)+zt*Math.cos(tilt);const scale=470/(5.6+zz);return [450+xt*scale,320-yt*scale,scale];};
- canvas.addEventListener('pointerdown',e=>{mehka3D.drag=true;mehka3D.lastX=e.clientX;mehka3D.lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
- canvas.addEventListener('pointermove',e=>{if(!mehka3D.drag)return;const dx=e.clientX-mehka3D.lastX,dy=e.clientY-mehka3D.lastY;mehka3D.lastX=e.clientX;mehka3D.lastY=e.clientY;mehka3D.angle+=dx*.012;mehka3D.tilt=Math.max(-.65,Math.min(.65,mehka3D.tilt+dy*.006));});
- canvas.addEventListener('pointerup',()=>mehka3D.drag=false);canvas.addEventListener('pointercancel',()=>mehka3D.drag=false);
- canvas.addEventListener('wheel',e=>{e.preventDefault();mehka3D.zoom=Math.max(.72,Math.min(1.45,mehka3D.zoom*(e.deltaY>0?.94:1.06)));},{passive:false});
- const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),d=Math.min(devicePixelRatio||1,2);canvas.width=w*d;canvas.height=h*d;canvas.style.width=w+'px';canvas.style.height=h+'px';mehka3D.ctx.setTransform(d,0,0,d,0,0);};
- if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);resize();
- const draw=()=>{mehka3D.raf=requestAnimationFrame(draw);if(mehka3D.auto&&!mehka3D.drag)mehka3D.angle+=.004;drawGarmentCanvas();};draw();
- document.getElementById('designViewStatus').textContent='Offline 3D preview ready';
-}
-function drawGarmentCanvas(){
- const c=mehka3D.canvas,ctx=mehka3D.ctx;if(!c||!ctx)return;const w=c.clientWidth||900,h=c.clientHeight||470;ctx.clearRect(0,0,w,h);
- const bg=ctx.createRadialGradient(w*.5,h*.38,10,w*.5,h*.5,Math.max(w,h)*.7);bg.addColorStop(0,'#294666');bg.addColorStop(1,'#091321');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- const cx=w/2,cy=h/2,scale=Math.min(w/900,h/650)*mehka3D.zoom;
- ctx.save();ctx.translate(cx-w*.5,cy-h*.5);ctx.scale(scale,scale);ctx.translate(0,0);
- const main=document.getElementById('designColor')?.value||'#244b78',accent=document.getElementById('designAccent')?.value||'#e6c477',type=document.getElementById('designGarment')?.value||'shirt',style=document.getElementById('designStyle')?.value||'classic';
- const project=(x,y,z)=>{const a=mehka3D.angle,ca=Math.cos(a),sa=Math.sin(a),xx=x*ca-z*sa,zz=x*sa+z*ca,t=mehka3D.tilt,yy=y*Math.cos(t)-zz*Math.sin(t),zzz=y*Math.sin(t)+zz*Math.cos(t),sc=440/(5.4+zzz);return [450+xx*sc,320-yy*sc]};
- const poly=(pts,fill,stroke=accent,lw=2)=>{ctx.beginPath();pts.forEach((p,i)=>{const q=project(...p);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();};
- const line=(pts,color=accent,lw=3)=>{ctx.beginPath();pts.forEach((p,i)=>{const q=project(...p);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke();};
- const shade=(hex,alpha)=>{ctx.globalAlpha=alpha;};
- if(['shirt','tshirt','polo','jacket'].includes(type)){
-  const relaxed=style==='baggy'?1.15:style==='slim'?.88:1,ww=.62*relaxed;
-  const body=[[-ww,.78,.12],[-.34,.95,.12],[-.17,.82,.13],[0,.75,.13],[.17,.82,.13],[.34,.95,.12],[ww,.78,.12],[.57,-.85,.12],[-.57,-.85,.12]];
-  poly(body,main,'#72d7ff',3);
-  poly([[-.34,.95,.12],[-.18,1.12,.12],[0,.91,.14],[.18,1.12,.12],[.34,.95,.12],[.18,.76,.15],[0,.58,.16],[-.18,.76,.15]],'#163c60',accent,2);
-  const sleeveL=[[-.34,.94,.1],[-.58,.82,.08],[-.98,.35,.05],[-.8,.14,.08],[-.48,.48,.15],[-.25,.76,.15]],sleeveR=sleeveL.map(([x,y,z])=>[-x,y,z]);
-  poly(sleeveL,main,'#62caff',3);poly(sleeveR,main,'#62caff',3);
-  if(type==='shirt'||type==='polo'||type==='jacket'){
-   poly([[-.18,1.12,.16],[0,.91,.22],[.18,1.12,.16],[.1,.72,.2],[0,.62,.22],[-.1,.72,.2]],accent,'#fff0b5',1.5);
-   line([[0,.62,.22],[0,-.78,.18]],accent,3);for(let y=.38;y>-.48;y-=.22){const p=project(0,y,.23);ctx.beginPath();ctx.arc(p[0],p[1],3,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();}
-  }else{line([[-.16,.78,.18],[0,.58,.2],[.16,.78,.18]],accent,2);}
-  if(style==='cargo'||type==='jacket'){poly([[-.48,-.02,.2],[-.13,-.02,.2],[-.13,-.38,.2],[-.48,-.38,.2]],'#183c5e',accent,2);poly([[.13,-.02,.2],[.48,-.02,.2],[.48,-.38,.2],[.13,-.38,.2]],'#183c5e',accent,2);}
-  line([[-.56,-.84,.14],[.56,-.84,.14]],accent,3);
- }else{
-  const wide=style==='baggy'?.45:style==='slim'?.25:.34,top=style==='baggy'?.72:.62;
-  poly([[-.46,top,.14],[.46,top,.14],[.42,.34,.14],[.12,.28,.14],[0,.3,.14],[-.12,.28,.14],[-.42,.34,.14]],main,'#72d7ff',3);
-  poly([[-.42,.34,.14],[-.06,.3,.14],[-.1,-.95,.12],[-.53,-.95,.12]],main,'#72d7ff',3);
-  poly([[.06,.3,.14],[.42,.34,.14],[.53,-.95,.12],[.1,-.95,.12]],main,'#72d7ff',3);
-  line([[-.46,top,.18],[.46,top,.18]],accent,3);line([[0,.3,.19],[0,-.55,.18]],accent,2);
-  if(type==='jeans'){line([[-.37,.2,.18],[-.22,-.08,.18],[-.22,-.32,.18]],accent,2);line([[.37,.2,.18],[.22,-.08,.18],[.22,-.32,.18]],accent,2);}
-  if(style==='cargo'){for(const x of [-.34,.34])poly([[x-.12,-.05,.2],[x+.12,-.05,.2],[x+.12,-.42,.2],[x-.12,-.42,.2]],'#183c5e',accent,2);}
-  line([[-.53,-.95,.14],[-.1,-.95,.14]],accent,3);line([[.1,-.95,.14],[.53,-.95,.14]],accent,3);
- }
- // floor glow and studio rings
- ctx.restore();ctx.save();ctx.globalAlpha=.45;ctx.strokeStyle='#56caff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,h*.84,w*.19,h*.035,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.16;ctx.beginPath();ctx.ellipse(cx,h*.84,w*.27,h*.06,0,0,Math.PI*2);ctx.stroke();ctx.restore();
-}
-function build3DGarment(){init3DStudio();document.getElementById('designViewStatus').textContent='Offline 3D preview · '+(document.getElementById('designGarment')?.value||'garment').toUpperCase();}
-function rotateDesign(dir){mehka3D.angle+=dir*Math.PI/4;drawGarmentCanvas();}
-function toggleDesignRotation(){mehka3D.auto=!mehka3D.auto;document.getElementById('designRotateBtn').textContent='Auto Rotate: '+(mehka3D.auto?'On':'Off');}
-function resetDesignCamera(){mehka3D.angle=0;mehka3D.tilt=0;mehka3D.zoom=1;}
-function designPayload(){return{id:'d_'+Date.now(),name:document.getElementById('designName').value||'Untitled Design',garment:document.getElementById('designGarment').value,color:document.getElementById('designColor').value,accent:document.getElementById('designAccent').value,style:document.getElementById('designStyle').value,notes:document.getElementById('designNotes').value,updatedAt:new Date().toISOString()};}
-function getDesignDrafts(){try{return JSON.parse(localStorage.getItem('mehka_3d_design_drafts')||'[]');}catch(e){return[];}}
-function renderDesignDrafts(){const el=document.getElementById('savedDesignList');if(!el)return;const a=getDesignDrafts();el.innerHTML=a.length?a.map(d=>`<div class="design-draft"><div><strong>${mensEscape(d.name)}</strong><div style="font-size:10px;color:#91a5c0">${mensEscape(d.garment)} · ${mensEscape(d.style)}</div></div><button type="button" onclick="load3DDesign('${d.id}')">Load</button></div>`).join(''):'<p>No saved drafts yet.</p>';}
-function save3DDesign(){const d=designPayload(),a=getDesignDrafts();a.unshift(d);try{localStorage.setItem('mehka_3d_design_drafts',JSON.stringify(a.slice(0,50)));renderDesignDrafts();alert('Design draft saved on this device.');}catch(e){alert('Draft save nahi ho saka: '+e.message);}}
-function load3DDesign(id){const d=getDesignDrafts().find(x=>x.id===id);if(!d)return;document.getElementById('designName').value=d.name;document.getElementById('designGarment').value=d.garment;document.getElementById('designColor').value=d.color;document.getElementById('designAccent').value=d.accent;document.getElementById('designStyle').value=d.style;document.getElementById('designNotes').value=d.notes||'';build3DGarment();}
-function export3DDesign(){const b=new Blob([JSON.stringify(designPayload(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='MEHKA_Design_'+Date.now()+'.json';a.click();URL.revokeObjectURL(u);}
-function updateConnectionStatus(){const el=document.getElementById('connectionStatus');if(!el)return;const online=navigator.onLine;el.textContent=online?'Online · Cloud database available':'Offline · 3D Studio and saved drafts work; cloud records need internet';el.classList.toggle('offline',!online);}
-window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);document.addEventListener('DOMContentLoaded',updateConnectionStatus);
-
 </script>
 
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('MEHKA app install support:', err)));
+}
+</script>
 </body>
-</html>
