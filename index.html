@@ -520,9 +520,12 @@ table{border-collapse:separate!important;border-spacing:0!important;border:1px s
       <label>Invoice Number</label>
       <input id="saleInvoice" readonly>
 
+      <label>Search Product / Variant</label>
+      <input id="saleProductSearch" type="search" placeholder="Type product, brand, size, colour or SKU..." autocomplete="off" style="width:100%;padding:12px;margin:7px 0;border:1px solid #238bd2;border-radius:8px">
+      <small>Naam, size, colour ya barcode/SKU likh kar product dhoondein.</small>
       <label>Product *</label>
       <select id="saleProduct" required style="width:100%;padding:12px;margin:7px 0;border:1px solid #d7dce5;border-radius:8px">
-        <option value="">Select Product</option>
+        <option value="">Select Variant / Product</option>
       </select>
 
       <label>Scan Barcode (scanner ya manually enter)</label>
@@ -1486,6 +1489,7 @@ function findSaleBarcode(){
   const code=input.value.trim(); if(!code)return;
   const idx=saleProducts.findIndex(p=>p.sku&&String(p.sku)===code);
   if(idx<0){alert('Barcode nahi mila. Mens Variants refresh karein aur database setup check karein.');input.select();return;}
+  const searchBox=document.getElementById('saleProductSearch'); if(searchBox){searchBox.value='';renderSaleProductOptions('');}
   document.getElementById('saleProduct').value=String(idx);
   const product=saleProducts[idx]; document.getElementById('salePrice').value=product.sale_price;
   document.getElementById('saleQuantity').focus(); input.value='';
@@ -1894,11 +1898,26 @@ async function loadSalesModule(){
  const {data:customers,error:customerError}=await db.from("customers").select("id,name,phone").order("name");
  if(customerError){if(message)message.textContent="Customers error: "+customerError.message;return;} saleCustomers=customers||[];
  const ps=document.getElementById("saleProduct"),cs=document.getElementById("saleCustomer");
- ps.innerHTML='<option value="">Select Variant / Product</option>';
- saleProducts.forEach((x,i)=>{ps.innerHTML+=`<option value="${i}">${x.name}${x.variant_id?' | '+(x.sku||'Variant')+' | '+(x.size||'')+' '+(x.color||''):' | Legacy stock'} | Stock: ${x.stock_qty}</option>`;});
+ renderSaleProductOptions("");
  cs.innerHTML='<option value="">Walk-in Customer</option>'; saleCustomers.forEach(c=>cs.innerHTML+=`<option value="${c.id}">${c.name}</option>`);
  document.getElementById("saleInvoice").value="MEHKA-"+Date.now(); if(message)message.textContent="Variant products and customers loaded."; await loadSalesHistory();
 }
+
+
+function renderSaleProductOptions(query=""){
+ const ps=document.getElementById("saleProduct"); if(!ps)return;
+ const q=String(query||"").trim().toLowerCase();
+ const current=ps.value;
+ const matches=saleProducts.map((x,i)=>({x,i})).filter(({x})=>!q||[x.name,x.department,x.sku,x.size,x.color].some(v=>String(v||"").toLowerCase().includes(q)));
+ ps.innerHTML='<option value="">'+(q?(matches.length?`Select matching item (${matches.length})`:'No matching product found'):'Select Variant / Product')+'</option>';
+ matches.forEach(({x,i})=>{const label=`${x.name}${x.variant_id?' | '+(x.sku||'Variant')+' | '+(x.size||'')+' '+(x.color||''):' | Legacy stock'} | Stock: ${x.stock_qty}`;const opt=document.createElement('option');opt.value=String(i);opt.textContent=label;ps.appendChild(opt);});
+ if(current&&matches.some(({i})=>String(i)===current))ps.value=current;
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+ const search=document.getElementById("saleProductSearch");
+ if(search)search.addEventListener("input",()=>renderSaleProductOptions(search.value));
+});
 
 /* SALES BILL FUNCTIONS */
 
