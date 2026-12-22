@@ -1106,15 +1106,7 @@ table{border-collapse:separate!important;border-spacing:0!important;border:1px s
 <div class="design-layout">
  <div class="design-view-panel">
   <div class="design-view-head"><span>LIVE 3D PREVIEW</span><span id="designViewStatus">Loading 3D...</span></div>
-  <div class="design-view-switch" role="group" aria-label="3D preview type">
-   <button type="button" class="active" id="designModelViewBtn" onclick="setDesignPreviewMode('model')">Garment 3D Model</button>
-   <button type="button" id="designMannequinViewBtn" onclick="setDesignPreviewMode('mannequin')">Mannequin View</button>
-  </div>
   <div id="mehka3dViewport" aria-label="Interactive 3D garment preview"></div>
-  <div id="designPhotoReference" class="design-photo-reference hidden">
-   <div class="design-photo-stage"><div class="photo-mannequin"><div class="photo-mannequin-head"></div><div class="photo-mannequin-body"></div><div class="photo-mannequin-legs"></div></div><img id="designActivePhoto" alt="Uploaded garment design reference"></div>
-   <p class="design-tip">Mannequin view mein aapki uploaded photo reference ke taur par dikhai jati hai. Yeh photo se automatic realistic 3D reconstruction nahi karta.</p>
-  </div>
   <div class="design-view-actions">
    <button type="button" onclick="rotateDesign(-1)">↶ Rotate</button>
    <button type="button" onclick="toggleDesignRotation()" id="designRotateBtn">Auto Rotate: On</button>
@@ -1136,9 +1128,6 @@ table{border-collapse:separate!important;border-spacing:0!important;border:1px s
    <label>Style</label><select id="designStyle" onchange="build3DGarment()">
     <option value="classic">Classic</option><option value="slim">Modern Fit</option><option value="baggy">Baggy / Relaxed</option><option value="cargo">Cargo Pocket Style</option>
    </select>
-   <label>Design Photos (multiple upload)</label>
-   <input id="designPhotoUpload" type="file" accept="image/*" multiple onchange="handleDesignPhotoUpload(this.files)">
-   <div id="designPhotoGallery" class="design-photo-gallery"><span class="design-tip">Abhi koi photo upload nahi hui.</span></div>
    <label>Design Notes</label><textarea id="designNotes" rows="3" placeholder="Collar, pockets, buttons, print, stitching details..."></textarea>
    <div class="design-action-row"><button type="button" onclick="save3DDesign()">Save Draft</button><button type="button" onclick="export3DDesign()">Export Design JSON</button></div>
   </div>
@@ -1454,11 +1443,6 @@ function printMensBarcodeLabels(){
 .design-draft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;margin:7px 0;border:1px solid rgba(157,180,220,.16);border-radius:10px;background:#0b1728}
 .design-draft strong{font-size:12px;color:#e6edf9}
 .design-draft button{padding:6px 9px!important;font-size:11px!important}
-
-.design-view-switch{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.design-view-switch button.active{border-color:#26a8ff;box-shadow:0 0 12px #168dff66;color:#fff}
-.design-photo-gallery{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}.design-photo-thumb{width:76px;height:82px;border:1px solid #247dc0;border-radius:9px;overflow:hidden;position:relative;background:#0a1725;cursor:pointer}.design-photo-thumb img{width:100%;height:100%;object-fit:cover}.design-photo-thumb.active{outline:2px solid #20aaff}.design-photo-thumb button{position:absolute;right:2px;top:2px;padding:1px 5px;font-size:11px;background:#182b40}
-.design-photo-reference{min-height:340px;margin-top:12px;border:1px solid #1e83c9;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#1c3857,#07111e 72%);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:14px}.design-photo-stage{position:relative;width:min(100%,440px);height:330px;display:flex;align-items:center;justify-content:center}.photo-mannequin{position:absolute;inset:8px;display:flex;align-items:center;flex-direction:column;opacity:.45}.photo-mannequin-head{width:55px;height:65px;border-radius:48%;background:linear-gradient(90deg,#8395a7,#e3eaf0,#718399)}.photo-mannequin-body{width:190px;height:175px;margin-top:5px;border-radius:42% 42% 20% 20%;background:linear-gradient(90deg,#63798f,#d5e0e9 48%,#687f96);clip-path:polygon(25% 0,75% 0,100% 22%,85% 48%,78% 100%,22% 100%,15% 48%,0 22%)}.photo-mannequin-legs{width:125px;height:75px;background:linear-gradient(90deg,#667a90,#d5e0e9 50%,#667a90);clip-path:polygon(8% 0,92% 0,82% 100%,55% 100%,50% 25%,45% 100%,18% 100%)}
-#designActivePhoto{position:relative;z-index:2;max-width:74%;max-height:92%;object-fit:contain;border-radius:10px;box-shadow:0 0 22px #159bff55;background:#07111e}
 @media(max-width:850px){.design-layout{grid-template-columns:1fr}#mehka3dViewport{height:390px}}
 
 </style></head><body><button onclick="window.print()">Print Labels</button><div class="sheet">${labels}</div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script>document.querySelectorAll('svg.code').forEach(e=>{if(e.dataset.code)JsBarcode(e,e.dataset.code,{format:'CODE128',displayValue:false,height:42,width:1.5,margin:2});});<\/script></body></html>`);
@@ -1899,11 +1883,11 @@ let saleProducts=[]; let saleCustomers=[]; let saleCart=[];
 async function loadSalesModule(){
  const message=document.getElementById("saleMessage"); if(message) message.textContent="Loading variants and customers...";
  const {data:userData,error:userError}=await db.auth.getUser(); if(userError||!userData.user){if(message)message.textContent="Please login again.";return;}
- const {data:products,error:productError}=await db.from("products").select("id,name,department,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).eq("active",true).order("name");
+ const {data:products,error:productError}=await db.from("products").select("id,name,department,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).order("name");
  if(productError){if(message)message.textContent="Products error: "+productError.message;return;}
  const ids=(products||[]).map(p=>p.id);
  let variants=[];
- if(ids.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).in("product_id",ids).eq("active",true);if(vr.error){if(message)message.textContent="Variants error: "+vr.error.message;return;}variants=vr.data||[];}
+ if(ids.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).in("product_id",ids);if(vr.error){if(message)message.textContent="Variants error: "+vr.error.message;return;}variants=vr.data||[];}
  const hasVariant=new Set(variants.map(v=>String(v.product_id)));
  saleProducts=variants.map(v=>{const p=products.find(x=>x.id===v.product_id)||{};return {id:p.id,variant_id:v.id,name:p.name,department:p.department,sku:v.sku,barcode:v.sku,size:v.size,color:v.color,cost_price:Number(v.cost_price||0),sale_price:Number(v.sale_price||0),stock_qty:Number(v.stock_qty||0)};});
  (products||[]).filter(p=>!hasVariant.has(String(p.id))).forEach(p=>saleProducts.push({...p,variant_id:null}));
@@ -3260,29 +3244,11 @@ function drawGarmentCanvas(){
  // floor glow and studio rings
  ctx.restore();ctx.save();ctx.globalAlpha=.45;ctx.strokeStyle='#56caff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,h*.84,w*.19,h*.035,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.16;ctx.beginPath();ctx.ellipse(cx,h*.84,w*.27,h*.06,0,0,Math.PI*2);ctx.stroke();ctx.restore();
 }
-let mehkaDesignPhotos=[];
-let designPreviewMode='model';
-function handleDesignPhotoUpload(files){
- const incoming=Array.from(files||[]).filter(f=>f.type.startsWith('image/'));
- const room=Math.max(0,12-mehkaDesignPhotos.length);
- incoming.slice(0,room).forEach(file=>{const reader=new FileReader();reader.onload=()=>{mehkaDesignPhotos.push({name:file.name,dataUrl:String(reader.result)});renderDesignPhotoGallery();};reader.readAsDataURL(file);});
- const input=document.getElementById('designPhotoUpload');if(input)input.value='';
- if(incoming.length>room)alert('Ek design mein maximum 12 photos rakh sakte hain.');
-}
-function renderDesignPhotoGallery(){
- const box=document.getElementById('designPhotoGallery');if(!box)return;
- if(!mehkaDesignPhotos.length){box.innerHTML='<span class="design-tip">Abhi koi photo upload nahi hui.</span>';return;}
- box.innerHTML=mehkaDesignPhotos.map((p,i)=>`<div class="design-photo-thumb ${i===0?'active':''}" onclick="selectDesignPhoto(${i})" title="${mensEscape(p.name)}"><img src="${p.dataUrl}" alt="${mensEscape(p.name)}"><button type="button" onclick="event.stopPropagation();removeDesignPhoto(${i})">×</button></div>`).join('');
- selectDesignPhoto(0);
-}
-function selectDesignPhoto(index){const p=mehkaDesignPhotos[index];if(!p)return;const img=document.getElementById('designActivePhoto');if(img)img.src=p.dataUrl;document.querySelectorAll('.design-photo-thumb').forEach((el,i)=>el.classList.toggle('active',i===index));}
-function removeDesignPhoto(index){mehkaDesignPhotos.splice(index,1);renderDesignPhotoGallery();}
-function setDesignPreviewMode(mode){designPreviewMode=mode;const model=mode==='model';document.getElementById('mehka3dViewport').classList.toggle('hidden',!model);document.getElementById('designPhotoReference').classList.toggle('hidden',model);document.getElementById('designModelViewBtn').classList.toggle('active',model);document.getElementById('designMannequinViewBtn').classList.toggle('active',!model);document.getElementById('designViewStatus').textContent=model?'Interactive garment model':'Mannequin + uploaded photo reference';if(!model&&mehkaDesignPhotos.length)selectDesignPhoto(0);}
 function build3DGarment(){init3DStudio();document.getElementById('designViewStatus').textContent='Offline 3D preview · '+(document.getElementById('designGarment')?.value||'garment').toUpperCase();}
 function rotateDesign(dir){mehka3D.angle+=dir*Math.PI/4;drawGarmentCanvas();}
 function toggleDesignRotation(){mehka3D.auto=!mehka3D.auto;document.getElementById('designRotateBtn').textContent='Auto Rotate: '+(mehka3D.auto?'On':'Off');}
 function resetDesignCamera(){mehka3D.angle=0;mehka3D.tilt=0;mehka3D.zoom=1;}
-function designPayload(){return{id:'d_'+Date.now(),name:document.getElementById('designName').value||'Untitled Design',garment:document.getElementById('designGarment').value,color:document.getElementById('designColor').value,accent:document.getElementById('designAccent').value,style:document.getElementById('designStyle').value,notes:document.getElementById('designNotes').value,photoNames:mehkaDesignPhotos.map(p=>p.name),updatedAt:new Date().toISOString()};}
+function designPayload(){return{id:'d_'+Date.now(),name:document.getElementById('designName').value||'Untitled Design',garment:document.getElementById('designGarment').value,color:document.getElementById('designColor').value,accent:document.getElementById('designAccent').value,style:document.getElementById('designStyle').value,notes:document.getElementById('designNotes').value,updatedAt:new Date().toISOString()};}
 function getDesignDrafts(){try{return JSON.parse(localStorage.getItem('mehka_3d_design_drafts')||'[]');}catch(e){return[];}}
 function renderDesignDrafts(){const el=document.getElementById('savedDesignList');if(!el)return;const a=getDesignDrafts();el.innerHTML=a.length?a.map(d=>`<div class="design-draft"><div><strong>${mensEscape(d.name)}</strong><div style="font-size:10px;color:#91a5c0">${mensEscape(d.garment)} · ${mensEscape(d.style)}</div></div><button type="button" onclick="load3DDesign('${d.id}')">Load</button></div>`).join(''):'<p>No saved drafts yet.</p>';}
 function save3DDesign(){const d=designPayload(),a=getDesignDrafts();a.unshift(d);try{localStorage.setItem('mehka_3d_design_drafts',JSON.stringify(a.slice(0,50)));renderDesignDrafts();alert('Design draft saved on this device.');}catch(e){alert('Draft save nahi ho saka: '+e.message);}}
