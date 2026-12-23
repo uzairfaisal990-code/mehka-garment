@@ -3,12 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MEHKA GARMENTS · 3D Studio</title>
-<meta name="theme-color" content="#050b16">
-<meta name="description" content="MEHKA Garments business management app">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/mehka-icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icons/mehka-icon-192.png">
+<title>MEHKA Garments Management</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
@@ -45,37 +40,14 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
  .mens-fields{grid-template-columns:1fr}
  .panel{padding:15px}
 }
-
-/* MEHKA MOBILE PREMIUM THEME — presentation layer only; business logic untouched */
-:root{color-scheme:dark;--bg:#050a14;--panel:#0b1424;--panel2:#101e33;--blue:#168cff;--cyan:#18caff;--text:#f2f7ff;--muted:#a8b8cf;--red:#ed2437;--line:rgba(54,165,255,.38);--glow:0 0 18px rgba(0,139,255,.18),0 12px 32px rgba(0,0,0,.35)}
-html{background:var(--bg);scroll-behavior:smooth}body{background:radial-gradient(ellipse at 50% -15%,#102b50 0,transparent 48%),linear-gradient(145deg,#050912,#071426 58%,#030711)!important;color:var(--text)!important;font-family:Inter,"Segoe UI",Arial,sans-serif!important;min-height:100vh}
-body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 25%,rgba(0,132,255,.035) 50%,transparent 75%)}
-header{position:relative;overflow:hidden;background:linear-gradient(105deg,#030711,#091a31 65%,#071020)!important;border-bottom:1px solid rgba(24,170,255,.5);box-shadow:0 8px 30px #0009,0 1px 18px #087fff22;padding:20px clamp(14px,3vw,34px)!important}
-header:after{content:"";position:absolute;right:-90px;top:-160px;width:270px;height:270px;border:1px solid #168cff55;border-radius:50%;box-shadow:0 0 0 24px #168cff0b,0 0 0 52px #168cff08;pointer-events:none}
-header h1{position:relative;z-index:1;color:#f7faff!important;font-size:clamp(20px,3vw,29px)!important;letter-spacing:2px;text-shadow:0 0 15px #168cff55}
-header p{position:relative;z-index:1;color:#9fcfff!important;letter-spacing:2px;font-size:10px!important;font-weight:700}.brand-m{color:#fff}.brand-g{color:#f22b42;text-shadow:0 0 12px #f22b4266;margin-right:8px}
-main{max-width:1450px!important;margin:16px auto!important;padding:clamp(10px,2vw,24px)!important}
-.panel,.mens-panel,.card{background:linear-gradient(145deg,rgba(15,29,49,.98),rgba(7,15,28,.98))!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:var(--glow)!important}
-.panel,.mens-panel{padding:clamp(14px,2vw,22px)!important;margin-bottom:16px!important}.card{position:relative;overflow:hidden;padding:18px!important;min-width:0;transition:transform .2s,border-color .2s,box-shadow .2s}.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#16caff,#087bff)}.card:after{content:"";position:absolute;right:-50px;top:-60px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#168cff26,transparent 68%)}.card:hover{transform:translateY(-2px);border-color:#1aaeff!important;box-shadow:0 0 22px #078dff30,0 14px 32px #0008!important}
-.card h3{color:#a9c7e9!important;font-size:12px!important;letter-spacing:.7px;text-transform:uppercase}.card p{color:#fff!important;font-size:clamp(20px,2vw,28px)!important;text-shadow:0 0 14px #168cff55}
-h2,h3{color:#eaf5ff}p,label,small{color:var(--muted)}#login{max-width:520px;margin:7vh auto!important;padding:clamp(20px,4vw,34px)!important}#login h2{font-size:25px;color:white}#login button{min-width:125px}
-button{background:linear-gradient(120deg,#0757a8,#087fcb 60%,#07549b)!important;color:#fff!important;border:1px solid #28aaff99!important;border-radius:10px!important;padding:11px 16px!important;font-weight:700!important;box-shadow:0 0 12px #078cff24,inset 0 1px #ffffff20!important;transition:all .18s ease!important}button:hover{transform:translateY(-1px);border-color:#51d6ff!important;box-shadow:0 0 9px #0ba9ff88,0 0 22px #087fff44!important}button:disabled{opacity:.5!important}
-nav{display:flex;flex-wrap:nowrap;gap:8px!important;margin:14px 0 20px!important;padding:9px!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;background:rgba(3,10,21,.92);border:1px solid #168cff55;border-radius:14px;box-shadow:0 8px 24px #0008;position:sticky;top:6px;z-index:30;backdrop-filter:blur(14px)}nav button{flex:0 0 auto;background:#0d2038!important;color:#cde8ff!important;border-color:#167dc855!important;padding:10px 13px!important;font-size:12px!important}nav button:focus,nav button:active{background:linear-gradient(120deg,#0757a8,#087fcb)!important}
-input,select,textarea{background:#071323!important;color:#f2f7ff!important;border:1px solid #294866!important;border-radius:9px!important;min-height:42px}input:focus,select:focus,textarea:focus{outline:none;border-color:#18baff!important;box-shadow:0 0 0 3px #168cff22,0 0 14px #168cff22!important}input::placeholder,textarea::placeholder{color:#748ba7!important}select option{background:#0b1728;color:#fff}
-table{border-collapse:separate!important;border-spacing:0!important;border:1px solid #1d4163;border-radius:11px;overflow:hidden}th{background:#102b49!important;color:#8edcff!important;border-bottom:1px solid #168cff66!important;font-size:11px;text-transform:uppercase;letter-spacing:.5px}td{background:#091626!important;color:#dceaff!important;border-bottom:1px solid #19314a!important}tr:nth-child(even) td{background:#0c1b2d!important}.table-wrap{max-width:100%;overflow-x:auto;border-radius:11px}
-.module>h2{padding-bottom:12px;border-bottom:1px solid #168cff44}.mens-panel label{color:#c8d9ef!important}.hidden{display:none!important}#message,.mens-message{color:#ff9ca8!important}
-@media(max-width:700px){main{margin:8px auto!important;padding:9px!important}.panel,.mens-panel{border-radius:13px!important}.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.card{padding:13px!important;border-radius:13px!important}.card h3{font-size:10px!important;line-height:1.35}.card p{font-size:19px!important;overflow-wrap:anywhere}nav{margin:10px 0 15px!important;top:0;border-radius:0 0 13px 13px}nav button{font-size:11px!important;padding:9px 11px!important}.mens-fields{grid-template-columns:1fr!important}th,td{padding:8px!important;font-size:11px!important}#login{margin:6vh 5px!important}.panel>h2{font-size:20px}}
-@media(max-width:360px){.cards{grid-template-columns:1fr!important}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-
 </style>
 </head>
 
 <body>
 
 <header>
-<h1><span class="brand-m">M</span><span class="brand-g">G</span> MEHKA GARMENTS</h1>
-<p>SMART BUSINESS · SMART CHOICE</p>
+<h1>MEHKA Garments</h1>
+<p>MEHKA Garments Management System · AI Smart Entry Preview</p>
 </header>
 
 <main>
@@ -115,9 +87,70 @@ table{border-collapse:separate!important;border-spacing:0!important;border:1px s
 <button onclick="showModule('staff')">Staff & Salary</button>
 <button onclick="showModule('reports')">Reports</button>
 <button onclick="showModule('cash')">Cash Management</button>
-<button onclick="showModule('designStudio')">3D Design Studio</button>
-<button type="button" onclick="showModule('designStudio');build3DGarment();">3D Design Studio</button></nav>
+<button onclick="showModule('ai')">MEHKA AI</button>
+</nav>
  
+<!-- MEHKA AI SMART ENTRY -->
+<section id="aiModule" class="module hidden">
+ <div class="mens-panel" id="mehkaCommandCentre" style="border:1px solid #1687ff;box-shadow:0 0 22px #1687ff33;margin-bottom:16px">
+  <h2>⚡ MEHKA AI COMMAND CENTRE</h2>
+  <p>Apni command Roman Urdu, Urdu ya English mein likhein. System pehle samjhega aur relevant module kholega.</p>
+  <textarea id="mehkaUniversalCommand" rows="3" style="width:100%;padding:13px;border:1px solid #1687ff;border-radius:10px" placeholder="Misal: Turbo Jeans add karo, rate 1300. / Aaj ki sale dikhao. / Noor Bhai ko 6000 payment record karo."></textarea>
+  <button type="button" onclick="mehkaRunUniversalCommand()" style="margin-top:9px">Run Command</button>
+  <p id="mehkaCommandResult" aria-live="polite">Command likhein aur Run Command dabayein.</p>
+ </div>
+ <div class="mens-panel" style="border:1px solid #1687ff;box-shadow:0 0 18px #1687ff22">
+  <h2>MEHKA AI — Smart Business Entry</h2>
+  <p>Roman Urdu / Urdu / English mein bol kar likhein, ya sale, purchase, payment aur expense ki photo upload karein. AI pehle details samjhega; database update se pehle aapki confirmation zaroori hogi.</p>
+  <label for="aiCommand">Aap kya record karna chahte hain?</label>
+  <textarea id="aiCommand" rows="4" style="width:100%;padding:13px;border:1px solid #1687ff;border-radius:10px" placeholder="Misal: Baby ka suit 2500 rupay mein becha.
+Noor Bhai ko 6000 rupay diye.
+Aaj transport ka 500 rupay kharcha hua."></textarea>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
+   <button type="button" onclick="mehkaStartVoice()" id="aiVoiceBtn">🎙️ Voice Entry</button>
+   <label for="aiPhoto" style="display:inline-block;background:#17243b;color:white;padding:12px 18px;border-radius:8px;cursor:pointer">📷 Photo / Bill Scan</label>
+   <input id="aiPhoto" type="file" accept="image/*" capture="environment" style="display:none" onchange="mehkaScanPhoto(this)">
+   <button type="button" onclick="mehkaAnalyseEntry()">Analyse Entry</button>
+  </div>
+  <p id="aiScanStatus" aria-live="polite"></p>
+  <div id="aiPreview" class="mens-panel" style="display:none;background:#101a2a;color:#eaf3ff;border:1px solid #1687ff">
+   <h3>AI Entry Preview</h3><div id="aiPreviewDetails"></div>
+   <p id="aiPreviewNote">Database mein save karne se pehle tamam details verify karein.</p>
+   <button type="button" id="aiUseSaleBtn" onclick="mehkaUseSalePreview()" style="display:none">Open Sale Bill with These Details</button>
+   <button type="button" id="aiSaveExpenseBtn" onclick="mehkaSaveExpensePreview()" style="display:none">Confirm & Save Expense</button>
+   <div id="aiPurchaseFields" style="display:none;margin-top:12px;border-top:1px solid #1687ff;padding-top:12px">
+    <h4>Purchase Confirmation</h4>
+    <label for="aiPurchaseSupplier">Supplier</label><select id="aiPurchaseSupplier" style="width:100%;padding:11px;margin:6px 0"><option value="">Select exact supplier</option></select>
+    <label for="aiPurchaseProduct">Product / Variant</label><select id="aiPurchaseProduct" style="width:100%;padding:11px;margin:6px 0"><option value="">Select exact product / variant</option></select>
+    <label for="aiPurchaseQuantity">Quantity (pieces)</label><input id="aiPurchaseQuantity" type="number" min="1" value="1" style="width:100%;padding:11px;margin:6px 0">
+    <label for="aiPurchaseRate">Purchase rate per piece (PKR)</label><input id="aiPurchaseRate" type="number" min="0" step="0.01" style="width:100%;padding:11px;margin:6px 0">
+    <label for="aiPurchasePaid">Paid now (PKR)</label><input id="aiPurchasePaid" type="number" min="0" step="0.01" value="0" style="width:100%;padding:11px;margin:6px 0">
+    <label for="aiPurchaseMethod">Payment method</label><select id="aiPurchaseMethod" style="width:100%;padding:11px;margin:6px 0"><option value="Cash">Cash</option><option value="Bank">Bank</option><option value="JazzCash">JazzCash</option><option value="EasyPaisa">EasyPaisa</option><option value="Other">Other</option></select>
+    <button type="button" id="aiSavePurchaseBtn" onclick="mehkaSavePurchasePreview()">Confirm &amp; Save Purchase + Update Stock</button>
+   </div>
+   <div id="aiSupplierPaymentFields" style="display:none;margin-top:12px">
+    <label for="aiSupplierSelect">Supplier</label><select id="aiSupplierSelect" style="width:100%;padding:11px;margin:6px 0"><option value="">Select exact supplier</option></select>
+    <label for="aiSupplierPaymentMethod">Payment Method</label><select id="aiSupplierPaymentMethod" style="width:100%;padding:11px;margin:6px 0"><option value="Cash">Cash</option><option value="Bank">Bank</option><option value="JazzCash">JazzCash</option><option value="EasyPaisa">EasyPaisa</option><option value="Other">Other</option></select>
+    <button type="button" id="aiSaveSupplierPaymentBtn" onclick="mehkaSaveSupplierPaymentPreview()">Confirm & Save Supplier Payment</button>
+   </div>
+  </div>
+ </div>
+ <div class="mens-panel" id="aiBusinessInsights" style="border:1px solid #1687ff;box-shadow:0 0 18px #1687ff22">
+  <h3>📊 MEHKA AI — Business Insights</h3>
+  <p>AI se poochhein: aaj kitne pieces bike, kis department ki sale zyada hui aur profit kitna bana.</p>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+   <label for="aiInsightPeriod">Report period</label>
+   <select id="aiInsightPeriod" style="padding:11px;border:1px solid #1687ff;border-radius:8px;min-width:150px">
+    <option value="day">Aaj (Day-wise)</option><option value="week">Is haftay (Week-wise)</option><option value="month" selected>Is mahine (Month-wise)</option><option value="year">Is saal (Year-wise)</option>
+   </select>
+   <button type="button" onclick="mehkaLoadBusinessInsights()">Show AI Report</button>
+  </div>
+  <p id="aiInsightStatus" aria-live="polite">Report dekhne ke liye Show AI Report dabayein.</p>
+  <div id="aiInsightResults" style="display:none"></div>
+ </div>
+ <div class="mens-panel"><h3>Important</h3><p>AI photo/voice se information extract karke review ke liye dikhata hai. Sale ko existing Sale Bill mein bhejne se pehle exact size, colour, quantity aur rate verify karein. Supplier payment aur purchase ko exact details select aur confirm karne ke baad save kiya ja sakta hai. Purchase selected variant ka stock bhi update karti hai. Expense bhi confirmation ke baad save hota hai.</p></div>
+</section>
+
 <!-- DASHBOARD MODULE -->
 <section id="dashboardModule" class="module">
 <div class="cards">
@@ -520,12 +553,9 @@ table{border-collapse:separate!important;border-spacing:0!important;border:1px s
       <label>Invoice Number</label>
       <input id="saleInvoice" readonly>
 
-      <label>Search Product / Variant</label>
-      <input id="saleProductSearch" type="search" placeholder="Type product, brand, size, colour or SKU..." autocomplete="off" style="width:100%;padding:12px;margin:7px 0;border:1px solid #238bd2;border-radius:8px">
-      <small>Naam, size, colour ya barcode/SKU likh kar product dhoondein.</small>
       <label>Product *</label>
       <select id="saleProduct" required style="width:100%;padding:12px;margin:7px 0;border:1px solid #d7dce5;border-radius:8px">
-        <option value="">Select Variant / Product</option>
+        <option value="">Select Product</option>
       </select>
 
       <label>Scan Barcode (scanner ya manually enter)</label>
@@ -584,7 +614,7 @@ table{border-collapse:separate!important;border-spacing:0!important;border:1px s
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th></tr>
+          <tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Total</th><th>Action</th></tr>
         </thead>
         <tbody id="salesHistoryList">
           <tr><td colspan="4">Open Sales to load history.</td></tr>
@@ -1103,43 +1133,6 @@ table{border-collapse:separate!important;border-spacing:0!important;border:1px s
   </div>
 </section>
 </section>
-<section id="designStudioModule" class="module hidden">
-<h2>MEHKA 3D Garment Design Studio</h2>
-<p>Garment ka 3D preview dekhein, colour aur style customize karein, aur design drafts save karein.</p>
-<div class="design-layout">
- <div class="design-view-panel">
-  <div class="design-view-head"><span>LIVE 3D PREVIEW</span><span id="designViewStatus">Loading 3D...</span></div>
-  <div id="mehka3dViewport" aria-label="Interactive 3D garment preview"></div>
-  <div class="design-view-actions">
-   <button type="button" onclick="rotateDesign(-1)">↶ Rotate</button>
-   <button type="button" onclick="toggleDesignRotation()" id="designRotateBtn">Auto Rotate: On</button>
-   <button type="button" onclick="rotateDesign(1)">Rotate ↷</button>
-   <button type="button" onclick="resetDesignCamera()">Reset View</button>
-  </div>
-  <p class="design-tip">Model ko mouse ya finger se drag karke ghumayein; wheel/pinch se zoom karein.</p>
- </div>
- <div class="design-controls">
-  <div class="design-control-card">
-   <h3>Design Details</h3>
-   <label>Design Name</label><input id="designName" placeholder="MEHKA Signature Shirt">
-   <label>Garment Type</label><select id="designGarment" onchange="build3DGarment()">
-    <option value="shirt">Formal Shirt</option><option value="tshirt">T-Shirt</option><option value="polo">Polo T-Shirt</option>
-    <option value="jeans">Jeans</option><option value="pants">Cotton Pant</option><option value="trouser">Trouser</option><option value="jacket">Jacket</option>
-   </select>
-   <label>Main Colour</label><input id="designColor" type="color" value="#244b78" oninput="build3DGarment()">
-   <label>Accent / Stitch Colour</label><input id="designAccent" type="color" value="#e6c477" oninput="build3DGarment()">
-   <label>Style</label><select id="designStyle" onchange="build3DGarment()">
-    <option value="classic">Classic</option><option value="slim">Modern Fit</option><option value="baggy">Baggy / Relaxed</option><option value="cargo">Cargo Pocket Style</option>
-   </select>
-   <label>Design Notes</label><textarea id="designNotes" rows="3" placeholder="Collar, pockets, buttons, print, stitching details..."></textarea>
-   <div class="design-action-row"><button type="button" onclick="save3DDesign()">Save Draft</button><button type="button" onclick="export3DDesign()">Export Design JSON</button></div>
-  </div>
-  <div class="design-control-card"><h3>Saved Design Drafts</h3><div id="savedDesignList"><p>No saved drafts yet.</p></div>
-   <p class="design-tip">3D preview aur drafts offline bhi chalte hain. Sales/stock/customer records cloud database mein save karne ke liye internet zaroori hai.</p>
-  </div>
- </div>
-</div>
-</section>
 </main>
 
 <script>
@@ -1269,13 +1262,9 @@ async function loadMensProducts() {
   list.innerHTML = '<tr><td colspan="6">Loading products...</td></tr>';
 
   try {
-    const {data:userData,error:userError}=await db.auth.getUser();
-    if(userError) throw userError;
-    if(!userData.user) throw new Error("Please login again.");
     const {data, error} = await db
       .from("products")
       .select("*")
-      .eq("owner_id", userData.user.id)
       .eq("department", "Mens")
       .order("created_at", {ascending:false});
 
@@ -1284,7 +1273,6 @@ async function loadMensProducts() {
     mensProductsCache = data || [];
     renderMensProducts(mensProductsCache);
     await loadMensVariants();
-    renderMensProducts(mensProductsCache);
 
   } catch(error) {
     list.innerHTML =
@@ -1308,7 +1296,7 @@ function renderMensProducts(products) {
       <tr>
         <td>${mensEscape(p.name)}</td>
         <td>${mensEscape(p.category)}</td>
-        <td>${mensEscape((mensVariantsCache||[]).filter(v=>String(v.product_id)===String(p.id)).map(v=>v.size||"-").filter((v,i,a)=>a.indexOf(v)===i).join(", ") || p.size || "-")} / ${mensEscape((mensVariantsCache||[]).filter(v=>String(v.product_id)===String(p.id)).map(v=>v.color||"-").filter((v,i,a)=>a.indexOf(v)===i).join(", ") || p.color || "-")}</td>
+        <td>${mensEscape(p.size)} / ${mensEscape(p.color)}</td>
         <td>PKR ${Number(p.cost_price).toLocaleString()}</td>
         <td>PKR ${Number(p.sale_price).toLocaleString()}</td>
         <td>${Number(p.stock_qty)}</td>
@@ -1427,28 +1415,7 @@ function printMensBarcodeLabels(){
   }).join("");
   const w=window.open("","_blank","width=900,height=700");
   if(!w){alert("Print window block ho gayi. Browser pop-ups allow karein.");return;}
-  w.document.write(`<!doctype html><html><head><title>MEHKA Barcode Labels</title><style>body{font-family:Arial;padding:12px}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.label{border:1px dashed #777;padding:10px;text-align:center;break-inside:avoid}.label strong{display:block;font-size:13px}.label small{display:block;font-size:10px;letter-spacing:1px}@media print{button{display:none}}
-/* MEHKA 3D Studio integration */
-.design-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:18px;align-items:start}
-.design-view-panel,.design-control-card{background:linear-gradient(145deg,#14233a,#0c1627);border:1px solid rgba(157,180,220,.18);border-radius:18px;padding:16px;box-shadow:0 12px 34px #0005}
-.design-view-head{display:flex;justify-content:space-between;gap:12px;color:#e9ce91;font-size:11px;font-weight:800;letter-spacing:1.5px}
-#designViewStatus{color:#82cfff}
-#mehka3dViewport{height:470px;min-height:340px;margin-top:12px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#243d5d,#101b2c 58%,#09111e);border:1px solid rgba(130,190,240,.17);touch-action:none}
-#mehka3dViewport canvas{display:block;width:100%;height:100%;outline:none}
-.design-view-actions,.design-action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.design-view-actions button,.design-action-row button{font-size:12px!important;padding:9px 12px!important}
-.design-controls{display:grid;gap:14px}
-.design-control-card h3{color:#f0d28d;margin-top:0}
-.design-control-card label{display:block;margin:11px 0 5px;color:#b9c8df;font-size:12px}
-.design-control-card input,.design-control-card select,.design-control-card textarea{width:100%;padding:10px;box-sizing:border-box}
-.design-control-card input[type=color]{height:43px;padding:4px}
-.design-tip{font-size:11px;color:#92a6c2;line-height:1.6}
-.design-draft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;margin:7px 0;border:1px solid rgba(157,180,220,.16);border-radius:10px;background:#0b1728}
-.design-draft strong{font-size:12px;color:#e6edf9}
-.design-draft button{padding:6px 9px!important;font-size:11px!important}
-@media(max-width:850px){.design-layout{grid-template-columns:1fr}#mehka3dViewport{height:390px}}
-
-</style></head><body><button onclick="window.print()">Print Labels</button><div class="sheet">${labels}</div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script>document.querySelectorAll('svg.code').forEach(e=>{if(e.dataset.code)JsBarcode(e,e.dataset.code,{format:'CODE128',displayValue:false,height:42,width:1.5,margin:2});});<\/script></body></html>`);
+  w.document.write(`<!doctype html><html><head><title>MEHKA Barcode Labels</title><style>body{font-family:Arial;padding:12px}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.label{border:1px dashed #777;padding:10px;text-align:center;break-inside:avoid}.label strong{display:block;font-size:13px}.label small{display:block;font-size:10px;letter-spacing:1px}@media print{button{display:none}}</style></head><body><button onclick="window.print()">Print Labels</button><div class="sheet">${labels}</div><script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script>document.querySelectorAll('svg.code').forEach(e=>{if(e.dataset.code)JsBarcode(e,e.dataset.code,{format:'CODE128',displayValue:false,height:42,width:1.5,margin:2});});<\/script></body></html>`);
   w.document.close();
 }
 
@@ -1489,7 +1456,6 @@ function findSaleBarcode(){
   const code=input.value.trim(); if(!code)return;
   const idx=saleProducts.findIndex(p=>p.sku&&String(p.sku)===code);
   if(idx<0){alert('Barcode nahi mila. Mens Variants refresh karein aur database setup check karein.');input.select();return;}
-  const searchBox=document.getElementById('saleProductSearch'); if(searchBox){searchBox.value='';renderSaleProductOptions('');}
   document.getElementById('saleProduct').value=String(idx);
   const product=saleProducts[idx]; document.getElementById('salePrice').value=product.sale_price;
   document.getElementById('saleQuantity').focus(); input.value='';
@@ -1808,7 +1774,6 @@ document.getElementById("kidsProductForm").addEventListener("submit", async func
 /* ALL PRODUCTS INVENTORY */
 
 let allProductsCache = [];
-let allProductVariants = [];
 
 async function loadAllProducts() {
   const list = document.getElementById("allProductsList");
@@ -1816,19 +1781,14 @@ async function loadAllProducts() {
   list.innerHTML = '<tr><td colspan="7">Loading products...</td></tr>';
 
   try {
-    const {data:userData,error:userError}=await db.auth.getUser();
-    if(userError) throw userError;
-    if(!userData.user) throw new Error("Please login again.");
     const { data, error } = await db
       .from("products")
       .select("*")
-      .eq("owner_id", userData.user.id)
       .order("created_at", { ascending: false });
+
     if (error) throw error;
+
     allProductsCache = data || [];
-    const ids=allProductsCache.map(p=>p.id);
-    allProductVariants=[];
-    if(ids.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).in("product_id",ids);if(vr.error)throw vr.error;allProductVariants=vr.data||[];}
     renderAllProducts(allProductsCache);
 
   } catch (error) {
@@ -1853,7 +1813,7 @@ function renderAllProducts(products) {
         <td>${mensEscape(p.department)}</td>
         <td>${mensEscape(p.name)}</td>
         <td>${mensEscape(p.category)}</td>
-        <td>${mensEscape((allProductVariants||[]).filter(v=>String(v.product_id)===String(p.id)).map(v=>v.size||"-").filter((v,i,a)=>a.indexOf(v)===i).join(", ") || p.size || "-")} / ${mensEscape((allProductVariants||[]).filter(v=>String(v.product_id)===String(p.id)).map(v=>v.color||"-").filter((v,i,a)=>a.indexOf(v)===i).join(", ") || p.color || "-")}</td>
+        <td>${mensEscape(p.size)} / ${mensEscape(p.color)}</td>
         <td>PKR ${Number(p.cost_price).toLocaleString()}</td>
         <td>PKR ${Number(p.sale_price).toLocaleString()}</td>
         <td>${Number(p.stock_qty)}</td>
@@ -1887,37 +1847,22 @@ let saleProducts=[]; let saleCustomers=[]; let saleCart=[];
 async function loadSalesModule(){
  const message=document.getElementById("saleMessage"); if(message) message.textContent="Loading variants and customers...";
  const {data:userData,error:userError}=await db.auth.getUser(); if(userError||!userData.user){if(message)message.textContent="Please login again.";return;}
- const {data:products,error:productError}=await db.from("products").select("id,name,department,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).order("name");
+ const {data:products,error:productError}=await db.from("products").select("id,name,brand,design,department,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).eq("active",true).order("name");
  if(productError){if(message)message.textContent="Products error: "+productError.message;return;}
  const ids=(products||[]).map(p=>p.id);
  let variants=[];
- if(ids.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).in("product_id",ids);if(vr.error){if(message)message.textContent="Variants error: "+vr.error.message;return;}variants=vr.data||[];}
+ if(ids.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",userData.user.id).in("product_id",ids).eq("active",true);if(vr.error){if(message)message.textContent="Variants error: "+vr.error.message;return;}variants=vr.data||[];}
  const hasVariant=new Set(variants.map(v=>String(v.product_id)));
- saleProducts=variants.map(v=>{const p=products.find(x=>x.id===v.product_id)||{};return {id:p.id,variant_id:v.id,name:p.name,department:p.department,sku:v.sku,barcode:v.sku,size:v.size,color:v.color,cost_price:Number(v.cost_price||0),sale_price:Number(v.sale_price||0),stock_qty:Number(v.stock_qty||0)};});
- (products||[]).filter(p=>!hasVariant.has(String(p.id))).forEach(p=>saleProducts.push({...p,variant_id:null}));
- const {data:customers,error:customerError}=await db.from("customers").select("id,name,phone").order("name");
+ saleProducts=variants.filter(v=>Number(v.stock_qty)>0).map(v=>{const p=products.find(x=>x.id===v.product_id)||{};return {id:p.id,variant_id:v.id,name:p.name,brand:p.brand,design:p.design,department:p.department,sku:v.sku,barcode:v.sku,size:v.size,color:v.color,cost_price:Number(v.cost_price||0),sale_price:Number(v.sale_price||0),stock_qty:Number(v.stock_qty||0)};});
+ (products||[]).filter(p=>!hasVariant.has(String(p.id))&&Number(p.stock_qty)>0).forEach(p=>saleProducts.push({...p,variant_id:null}));
+ const {data:customers,error:customerError}=await db.from("customers").select("id,name,phone").eq("owner_id",userData.user.id).order("name");
  if(customerError){if(message)message.textContent="Customers error: "+customerError.message;return;} saleCustomers=customers||[];
  const ps=document.getElementById("saleProduct"),cs=document.getElementById("saleCustomer");
- renderSaleProductOptions("");
+ ps.innerHTML='<option value="">Select Variant / Product</option>';
+ saleProducts.forEach((x,i)=>{ps.innerHTML+=`<option value="${i}">${mensEscape(x.brand||'')} ${mensEscape(x.name)}${x.design?' | '+mensEscape(x.design):''}${x.variant_id?' | '+mensEscape(x.sku||'Variant')+' | '+mensEscape(x.size||'')+' '+mensEscape(x.color||''):' | Legacy stock'} | Stock: ${x.stock_qty}</option>`;});
  cs.innerHTML='<option value="">Walk-in Customer</option>'; saleCustomers.forEach(c=>cs.innerHTML+=`<option value="${c.id}">${c.name}</option>`);
  document.getElementById("saleInvoice").value="MEHKA-"+Date.now(); if(message)message.textContent="Variant products and customers loaded."; await loadSalesHistory();
 }
-
-
-function renderSaleProductOptions(query=""){
- const ps=document.getElementById("saleProduct"); if(!ps)return;
- const q=String(query||"").trim().toLowerCase();
- const current=ps.value;
- const matches=saleProducts.map((x,i)=>({x,i})).filter(({x})=>!q||[x.name,x.department,x.sku,x.size,x.color].some(v=>String(v||"").toLowerCase().includes(q)));
- ps.innerHTML='<option value="">'+(q?(matches.length?`Select matching item (${matches.length})`:'No matching product found'):'Select Variant / Product')+'</option>';
- matches.forEach(({x,i})=>{const label=`${x.name}${x.variant_id?' | '+(x.sku||'Variant')+' | '+(x.size||'')+' '+(x.color||''):' | Legacy stock'} | Stock: ${x.stock_qty}`;const opt=document.createElement('option');opt.value=String(i);opt.textContent=label;ps.appendChild(opt);});
- if(current&&matches.some(({i})=>String(i)===current))ps.value=current;
-}
-
-document.addEventListener("DOMContentLoaded",()=>{
- const search=document.getElementById("saleProductSearch");
- if(search)search.addEventListener("input",()=>renderSaleProductOptions(search.value));
-});
 
 /* SALES BILL FUNCTIONS */
 
@@ -1949,7 +1894,7 @@ function renderSaleItems() {
   } else {
     list.innerHTML = saleCart.map((item, index) => `
       <tr>
-        <td>${item.product_name}</td>
+        <td>${mensEscape(item.product_name)}</td>
         <td>${item.quantity}</td>
         <td>${item.unit_price.toFixed(2)}</td>
         <td>${item.line_total.toFixed(2)}</td>
@@ -1978,36 +1923,47 @@ function updateSaleTotal() {
 
 async function loadSalesHistory() {
   const list = document.getElementById("salesHistoryList");
-
-  const { data, error } = await db
-    .from("sales")
+  const {data:userData,error:userError}=await db.auth.getUser();
+  if(userError||!userData.user){list.innerHTML='<tr><td colspan="5">Please login again.</td></tr>';return;}
+  const { data, error } = await db.from("sales")
     .select("id, invoice_no, sale_date, customer_id, total")
-    .order("sale_date", { ascending: false })
-    .limit(50);
-
-  if (error) {
-    list.innerHTML = `<tr><td colspan="4">${error.message}</td></tr>`;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    list.innerHTML = '<tr><td colspan="4">No sales found.</td></tr>';
-    return;
-  }
-
+    .eq("owner_id",userData.user.id)
+    .order("sale_date", { ascending: false }).limit(50);
+  if (error) { list.innerHTML = `<tr><td colspan="5">${mensEscape(error.message)}</td></tr>`; return; }
+  if (!data || data.length === 0) { list.innerHTML = '<tr><td colspan="5">No sales found.</td></tr>'; return; }
   list.innerHTML = data.map(sale => {
     const customer = saleCustomers.find(c => c.id === sale.customer_id);
     const customerName = customer ? customer.name : "Walk-in Customer";
-
-    return `
-      <tr>
-        <td>${sale.invoice_no || "-"}</td>
-        <td>${sale.sale_date ? new Date(sale.sale_date).toLocaleDateString() : "-"}</td>
-        <td>${customerName}</td>
-        <td>PKR ${Number(sale.total).toFixed(2)}</td>
-      </tr>
-    `;
+    return `<tr><td>${mensEscape(sale.invoice_no || "-")}</td><td>${sale.sale_date ? new Date(sale.sale_date).toLocaleDateString() : "-"}</td><td>${mensEscape(customerName)}</td><td>PKR ${Number(sale.total||0).toFixed(2)}</td><td><button type="button" onclick="openInvoicePrint('${String(sale.id).replace(/[^a-zA-Z0-9-]/g,'')}')">View / Print</button></td></tr>`;
   }).join("");
+}
+
+/* PRINTABLE INVOICE: uses existing database columns without assuming optional payment fields */
+async function openInvoicePrint(saleId){
+  const win=window.open("","_blank","width=900,height=700");
+  if(!win){alert("Popup allow karein, phir invoice print karein.");return;}
+  win.document.write('<title>MEHKA Invoice</title><p>Invoice load ho raha hai...</p>');
+  try{
+    const {data:userData,error:userError}=await db.auth.getUser();
+    if(userError||!userData.user)throw new Error("Please login again.");
+    const {data:sale,error:saleError}=await db.from("sales").select("*").eq("id",saleId).eq("owner_id",userData.user.id).single();
+    if(saleError||!sale)throw saleError||new Error("Invoice nahi mila.");
+    const {data:items,error:itemError}=await db.from("sale_items").select("*").eq("sale_id",saleId);
+    if(itemError)throw itemError;
+    let customer={name:"Walk-in Customer",phone:""};
+    if(sale.customer_id){const cr=await db.from("customers").select("name,phone").eq("id",sale.customer_id).eq("owner_id",userData.user.id).maybeSingle();if(!cr.error&&cr.data)customer=cr.data;}
+    const esc=v=>mensEscape(v==null?"":v);
+    const rows=(items||[]).map(it=>{
+      const qty=Number(it.quantity||0),rate=Number(it.unit_price??it.unit_cost??(qty?Number(it.line_total||0)/qty:0));
+      const name=it.product_name||it.name||it.description||"Product";
+      const variant=[it.size,it.color].filter(Boolean).join(" / ");
+      return `<tr><td>${esc(name)}${variant?`<br><small>${esc(variant)}</small>`:""}</td><td>${qty}</td><td>${rate.toFixed(2)}</td><td>${Number(it.line_total??qty*rate).toFixed(2)}</td></tr>`;
+    }).join("");
+    const subtotal=Number(sale.subtotal??(items||[]).reduce((a,x)=>a+Number(x.line_total||0),0));
+    const discount=Number(sale.discount||0),total=Number(sale.total||Math.max(0,subtotal-discount));
+    const paid=Number(sale.paid_amount??sale.paid??0),balance=Math.max(0,total-paid);
+    win.document.open();win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(sale.invoice_no||"MEHKA Invoice")}</title><style>body{font:14px Arial,sans-serif;color:#111;margin:28px}h1{text-align:center;margin:0;color:#111}p{text-align:center;margin:5px 0 22px}.meta{display:flex;justify-content:space-between;margin:18px 0}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #bbb;padding:9px;text-align:left}th{background:#eee}.totals{margin:20px 0 0 auto;width:280px}.totals div{display:flex;justify-content:space-between;padding:5px}.thanks{text-align:center;margin-top:35px}@media print{button{display:none}}</style></head><body><h1>MEHKA GARMENTS</h1><p>Sales Invoice</p><div class="meta"><div><b>Invoice:</b> ${esc(sale.invoice_no||sale.id)}<br><b>Date:</b> ${sale.sale_date?new Date(sale.sale_date).toLocaleString():"-"}</div><div><b>Customer:</b> ${esc(customer.name)}<br><b>Phone:</b> ${esc(customer.phone||"-")}</div></div><table><thead><tr><th>Product / Variant</th><th>Qty</th><th>Rate (PKR)</th><th>Total (PKR)</th></tr></thead><tbody>${rows||'<tr><td colspan="4">No item details available.</td></tr>'}</tbody></table><div class="totals"><div><span>Subtotal</span><b>${subtotal.toFixed(2)}</b></div><div><span>Discount</span><b>${discount.toFixed(2)}</b></div><div><span>Total</span><b>${total.toFixed(2)}</b></div><div><span>Paid</span><b>${paid.toFixed(2)}</b></div><div><span>Balance</span><b>${balance.toFixed(2)}</b></div></div><p class="thanks">Thank you for shopping at MEHKA GARMENTS.</p><script>window.onload=()=>window.print()<\/script></body></html>`);win.document.close();
+  }catch(e){win.close();alert("Invoice print error: "+(e.message||e));}
 }
 
 /* UPDATE BILL WHEN DISCOUNT CHANGES */
@@ -2329,6 +2285,9 @@ document.getElementById("standaloneSupplierForm").addEventListener("submit",asyn
 
 let purchaseChoices=[];
 async function loadPurchasesModule() {
+  const {data:userData,error:userError}=await db.auth.getUser();
+  if(userError||!userData.user){document.getElementById("purchaseMessage").textContent="Please login again.";return;}
+  const ownerId=userData.user.id;
   const supplierSelect = document.getElementById("purchaseSupplier");
   const productSelect = document.getElementById("purchaseProduct");
   const purchasesList = document.getElementById("purchasesList");
@@ -2337,6 +2296,7 @@ async function loadPurchasesModule() {
   const { data: suppliers, error: supplierError } = await db
     .from("suppliers")
     .select("id,name")
+    .eq("owner_id",ownerId)
     .order("name");
 
   if (supplierError) {
@@ -2354,7 +2314,8 @@ async function loadPurchasesModule() {
   // Load products
   const { data: products, error: productError } = await db
     .from("products")
-    .select("id,name,cost_price,stock_qty")
+    .select("id,name,brand,design,cost_price,stock_qty")
+    .eq("owner_id",ownerId)
     .eq("active", true)
     .order("name");
 
@@ -2365,17 +2326,18 @@ async function loadPurchasesModule() {
 
   const productIds=(products||[]).map(p=>p.id);
   let variants=[];
-  if(productIds.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").in("product_id",productIds).eq("active",true);if(vr.error){alert("Variant loading error: "+vr.error.message);return;}variants=vr.data||[];}
+  if(productIds.length){const vr=await db.from("product_variants").select("id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",ownerId).in("product_id",productIds).eq("active",true);if(vr.error){alert("Variant loading error: "+vr.error.message);return;}variants=vr.data||[];}
   const withVariants=new Set(variants.map(v=>String(v.product_id)));
-  purchaseChoices=variants.map(v=>{const p=products.find(x=>x.id===v.product_id)||{};return {product_id:p.id,variant_id:v.id,name:p.name,sku:v.sku,size:v.size,color:v.color,cost_price:Number(v.cost_price||0),stock_qty:Number(v.stock_qty||0)};});
+  purchaseChoices=variants.map(v=>{const p=products.find(x=>x.id===v.product_id)||{};return {product_id:p.id,variant_id:v.id,name:p.name,brand:p.brand,design:p.design,sku:v.sku,size:v.size,color:v.color,cost_price:Number(v.cost_price||0),stock_qty:Number(v.stock_qty||0)};});
   (products||[]).filter(p=>!withVariants.has(String(p.id))).forEach(p=>purchaseChoices.push({product_id:p.id,variant_id:null,name:p.name,cost_price:Number(p.cost_price||0),stock_qty:Number(p.stock_qty||0)}));
   productSelect.innerHTML='<option value="">Select Variant / Product</option>';
-  purchaseChoices.forEach((x,i)=>{productSelect.innerHTML+=`<option value="${i}" data-price="${x.cost_price}">${x.name}${x.variant_id?' | '+(x.sku||'Variant')+' | '+(x.size||'')+' '+(x.color||''):''} (Stock: ${x.stock_qty})</option>`;});
+  purchaseChoices.forEach((x,i)=>{productSelect.innerHTML+=`<option value="${i}" data-price="${x.cost_price}">${mensEscape(x.brand||'')} ${mensEscape(x.name)}${x.design?' | '+mensEscape(x.design):''}${x.variant_id?' | '+mensEscape(x.sku||'Variant')+' | '+mensEscape(x.size||'')+' '+mensEscape(x.color||''):''} (Stock: ${x.stock_qty})</option>`;});
 
   // Load purchases
   const { data: purchases, error: purchaseError } = await db
     .from("purchases")
     .select("id,supplier_id,invoice_no,purchase_date,total")
+    .eq("owner_id",ownerId)
     .order("purchase_date", { ascending: false });
 
   if (purchaseError) {
@@ -2416,7 +2378,7 @@ async function loadPurchasesModule() {
 
     const itemNames = purchaseItems.length
       ? purchaseItems.map(item =>
-          `${item.product_name || "Product"} (Qty: ${item.quantity})`
+          `${mensEscape(item.product_name || "Product")} (Qty: ${item.quantity})`
         ).join("<br>")
       : "-";
 
@@ -2425,8 +2387,8 @@ async function loadPurchasesModule() {
         <td>${purchase.purchase_date
           ? new Date(purchase.purchase_date).toLocaleDateString()
           : ""}</td>
-        <td>${purchase.invoice_no || ""}</td>
-        <td>${supplier ? supplier.name : "Unknown Supplier"}</td>
+        <td>${mensEscape(purchase.invoice_no || "")}</td>
+        <td>${mensEscape(supplier ? supplier.name : "Unknown Supplier")}</td>
         <td>${itemNames}</td>
         <td>PKR ${Number(purchase.total || 0).toFixed(2)}</td>
       </tr>
@@ -2488,8 +2450,8 @@ document.getElementById("purchaseForm").addEventListener("submit", async functio
   const price = Number(document.getElementById("purchasePrice").value);
   const paid = Number(document.getElementById("purchasePaid").value);
 
-  if (!supplierId || !productId || quantity < 1 || price < 0 || paid < 0) {
-    message.textContent = "Please enter valid purchase details.";
+  if (!supplierId || !productId || !Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(price) || price < 0 || !Number.isFinite(paid) || paid < 0 || paid > quantity * price) {
+    message.textContent = "Supplier, variant, whole-piece quantity, purchase rate aur paid amount check karein. Paid amount total se zyada nahi ho sakta.";
     return;
   }
 
@@ -3102,6 +3064,60 @@ const MEHKA_DEPT_CATALOG = {
   {brand:'IMPORTED',name:'Baby Imported Cargo Pant',cat:'Baby Pants',cost:900,sizes:['24','26','28','30','32','34','36'],colors:['White','Skin','Green','Black','Blue']}
  ]
 };
+async function mehkaRunUniversalCommand(){
+ const input=document.getElementById('mehkaUniversalCommand');
+ const out=document.getElementById('mehkaCommandResult');
+ const raw=(input?.value||'').trim();
+ if(!raw){out.textContent='Pehle apni command likhein.';return;}
+ const t=raw.toLowerCase();
+ const go=async(name,msg)=>{await showModule(name);out.textContent=msg;};
+ // Product creation commands are parsed before general inventory navigation.
+ const productIntent=/(add|naya|new|banao|create|shamil|include|product)/i.test(t) && /(product|jeans|shirt|pant|trouser|t-shirt|suit|belt|jumper|jacket|shorts)/i.test(t);
+ if(productIntent){
+  const dept=/\bbaby\b/i.test(t)?'baby':(/\b(boy|boys|kids)\b/i.test(t)?'kids':(/\b(ladies|lady|women)\b/i.test(t)?'ladies':'mens'));
+  await showModule(dept);
+  if(dept!=='mens'){
+   out.textContent='Department khul gaya. Is department ka product form abhi AI command se fully prefill nahi hota; details form mein enter karke save karein.';return;
+  }
+  const namePatterns=[/(?:add|naya|new|banao|create|shamil karo)\s+(.+?)(?=\s+(?:purchase\s+rate|cost|rate|sale\s+price|selling\s+price|stock|quantity|size|colour|color|brand|supplier)\b|$)/i,/^(.+?)\s+(?:add karo|add kar do|bana do|create karo|save karo)$/i];
+  let productName='';
+  for(const re of namePatterns){const m=raw.match(re);if(m){productName=m[1].replace(/\b(product|please)\b/ig,'').trim();break;}}
+  const getNum=(re)=>{const m=raw.match(re);return m?Number(m[1]):null;};
+  const cost=getNum(/(?:purchase\s*rate|cost|rate)\s*(?:rs\.?|pkr)?\s*(\d+(?:\.\d+)?)/i);
+  const sale=getNum(/(?:sale\s*price|selling\s*price)\s*(?:rs\.?|pkr)?\s*(\d+(?:\.\d+)?)/i);
+  const stock=getNum(/(?:stock|quantity|qty)\s*(?:is|:)?\s*(\d+)/i);
+  const size=(raw.match(/\bsize\s*([a-z0-9,\-– ]{1,30})(?=\s+(?:colour|color|stock|quantity|rate|cost|sale|supplier|brand)|$)/i)||[])[1];
+  const color=(raw.match(/\b(?:colour|color)\s*([a-z ,\-]{2,35})(?=\s+(?:size|stock|quantity|rate|cost|sale|supplier|brand)|$)/i)||[])[1];
+  const brand=(raw.match(/\bbrand\s+([a-z0-9 .'-]{2,30})(?=\s+(?:supplier|size|colour|color|rate|cost|sale|stock)|$)/i)||[])[1];
+  const supplier=(raw.match(/\bsupplier\s+([a-z0-9 .'-]{2,35})(?=\s+(?:size|colour|color|rate|cost|sale|stock)|$)/i)||[])[1];
+  const cat=/jeans/i.test(productName)?'Jeans':/shirt/i.test(productName)?'Shirts':/t-shirt/i.test(productName)?'T-Shirts':/(pant|trouser)/i.test(productName)?'Pants':/suit/i.test(productName)?'Suits':/belt/i.test(productName)?'Accessories':/jacket|jumper/i.test(productName)?'Jackets':/shorts/i.test(productName)?'Shorts':'';
+  if(productName)document.getElementById('mName').value=productName;
+  if(cat)document.getElementById('mCategory').value=cat;
+  if(cost!==null)document.getElementById('mCost').value=cost;
+  if(sale!==null)document.getElementById('mSale').value=sale;
+  if(stock!==null)document.getElementById('mStock').value=stock;
+  if(size)document.getElementById('mSize').value=size.trim();
+  if(color)document.getElementById('mColor').value=color.trim();
+  if(brand)document.getElementById('mBrand').value=brand.trim();
+  if(supplier){const sel=document.getElementById('mSupplier');const opt=[...sel.options].find(o=>o.text.toLowerCase().includes(supplier.toLowerCase()));if(opt)sel.value=opt.value;}
+  document.getElementById('mName').focus();
+  const missing=[];if(!productName)missing.push('product name');if(cost===null)missing.push('purchase rate');if(sale===null)missing.push('sale price');if(stock===null)missing.push('opening stock');
+  out.textContent='Product form mein command ki milne wali details bhar di hain. '+(missing.length?'Ab yeh details complete karein: '+missing.join(', ')+'. ':'Tamam zaroori fields bhar gayi hain. ' )+'Details check karke Save Product dabayein; isi button se aapki confirmation hogi aur phir database mein product + first variant save hoga.';
+  return;
+ }
+ if(/sale|bech|bika|sold|purchase|khareed|kharida|payment|paise diye|rupay diye|expense|kharcha|bill scan/.test(t)){
+  const box=document.getElementById('aiCommand');box.value=raw;await go('ai','Command Smart Entry mein bhej di gayi. Analyse Entry dabayein, details verify karein, phir confirmation karein.');
+  const analyse=document.querySelector('#aiModule button[onclick="mehkaAnalyseEntry()"]');if(analyse)analyse.focus();return;
+ }
+ if(/report|monthly|month|weekly|week|year|profit|munafa|sale dikhao|sales dikhao|aaj ki sale/.test(t)){await go('reports','Reports module khul gaya. Sales, Purchases aur Profit/Loss reports check karein.');return;}
+ if(/stock|inventory|product list|products|low stock|kitna stock/.test(t)){await go('products','Products inventory khul gayi. Search se product dhoondein.');const q=document.getElementById('allProductsSearch');if(q){const m=raw.match(/(?:stock|inventory|product)\s+(?:of\s+)?(.+)/i);if(m)q.value=m[1].replace(/dikhao|check karo/ig,'').trim();if(typeof filterAllProducts==='function')filterAllProducts();}return;}
+ if(/supplier|suppliers/.test(t)){await go('suppliers','Suppliers module khul gaya. Supplier record aur details yahan manage karein.');return;}
+ if(/customer|customers|udhaar|credit/.test(t)){await go('customers','Customers module khul gaya. Customer aur Udhaar details yahan check karein.');return;}
+ if(/staff|salary|attendance/.test(t)){await go('staff','Staff & Salary module khul gaya.');return;}
+ if(/cash|balance|naqad/.test(t)){await go('cash','Cash Management module khul gaya.');return;}
+ out.textContent='Yeh command abhi supported action se match nahi hui. Product, sale, purchase, payment, expense, stock, report, customer ya supplier ka clear naam aur details likhein.';
+}
+
 function mehkaLocalDate(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
 async function loadDashboard(){
  const ids=['todaySales','monthlySales','monthlyProfit','totalCustomers','totalProducts','pendingUdhaar'];
@@ -3178,10 +3194,167 @@ async function loadBabyProducts(){
  const ids=products.map(p=>p.id),vr=await db.from('product_variants').select('product_id,size,color,sku,cost_price,sale_price,stock_qty').eq('owner_id',auth.user.id).in('product_id',ids);if(vr.error){list.innerHTML='<tr><td colspan="7">'+mensEscape(vr.error.message)+'</td></tr>';return;}
  const byId=new Map(products.map(p=>[p.id,p]));list.innerHTML=(vr.data||[]).map(v=>{const p=byId.get(v.product_id)||{};return `<tr><td>${mensEscape(p.name)}</td><td>${mensEscape(v.size)}</td><td>${mensEscape(v.color)}</td><td>PKR ${Number(v.cost_price||0).toLocaleString()}</td><td>PKR ${Number(v.sale_price||0).toLocaleString()}</td><td>${Number(v.stock_qty||0)}</td><td>${mensEscape(v.sku)}</td></tr>`;}).join('')||'<tr><td colspan="7">No variants found.</td></tr>';
 }
+
+async function mehkaLoadBusinessInsights(){
+ const status=document.getElementById('aiInsightStatus'),out=document.getElementById('aiInsightResults');
+ const period=document.getElementById('aiInsightPeriod')?.value||'month';
+ status.textContent='MEHKA business data analyse ho raha hai...';out.style.display='none';
+ try{
+  const {data:auth,error:ae}=await db.auth.getUser();if(ae)throw ae;if(!auth.user)throw new Error('Pehle owner login karein.');
+  const now=new Date(),today=mehkaLocalDate(now);let start=new Date(now.getFullYear(),now.getMonth(),now.getDate()),label='Aaj';
+  if(period==='week'){const day=(start.getDay()+6)%7;start.setDate(start.getDate()-day);label='Is haftay';}
+  if(period==='month'){start=new Date(now.getFullYear(),now.getMonth(),1);label='Is mahine';}
+  if(period==='year'){start=new Date(now.getFullYear(),0,1);label='Is saal';}
+  const startDate=mehkaLocalDate(start);
+  const [salesR,itemsR,productsR,variantsR]=await Promise.all([
+   db.from('sales').select('id,total,discount,sale_date').eq('owner_id',auth.user.id).gte('sale_date',startDate).lte('sale_date',today+'T23:59:59'),
+   db.from('sale_items').select('sale_id,product_id,variant_id,quantity,unit_cost,line_total').eq('owner_id',auth.user.id),
+   db.from('products').select('id,name,department').eq('owner_id',auth.user.id),
+   db.from('product_variants').select('id,size,color').eq('owner_id',auth.user.id)
+  ]);
+  for(const r of [salesR,itemsR,productsR,variantsR])if(r.error)throw r.error;
+  const sales=salesR.data||[],saleIds=new Set(sales.map(x=>x.id)),items=(itemsR.data||[]).filter(x=>saleIds.has(x.sale_id));
+  const products=new Map((productsR.data||[]).map(x=>[x.id,x])),variants=new Map((variantsR.data||[]).map(x=>[x.id,x]));
+  const totalSales=sales.reduce((a,x)=>a+Number(x.total||0),0);
+  const totalPieces=items.reduce((a,x)=>a+Number(x.quantity||0),0);
+  const profit=items.reduce((a,x)=>a+Number(x.line_total||0)-Number(x.quantity||0)*Number(x.unit_cost||0),0)-sales.reduce((a,x)=>a+Number(x.discount||0),0);
+  const byProduct=new Map(),byDept=new Map();
+  for(const it of items){const p=products.get(it.product_id)||{},v=variants.get(it.variant_id)||{},qty=Number(it.quantity||0),key=it.product_id||'unknown';
+   const prev=byProduct.get(key)||{name:p.name||'Unknown product',dept:p.department||'Unassigned',qty:0,sales:0};prev.qty+=qty;prev.sales+=Number(it.line_total||0);byProduct.set(key,prev);
+   byDept.set(prev.dept,(byDept.get(prev.dept)||0)+qty);
+  }
+  const top=[...byProduct.values()].sort((a,b)=>b.qty-a.qty).slice(0,5),dept=[...byDept.entries()].sort((a,b)=>b[1]-a[1]);
+  const fmt=n=>'PKR '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+  const safe=s=>mensEscape(String(s));
+  const productRows=top.length?top.map(x=>`<tr><td>${safe(x.name)}</td><td>${safe(x.dept)}</td><td>${x.qty}</td><td>${fmt(x.sales)}</td></tr>`).join(''):'<tr><td colspan="4">Is period mein sale items ka record nahi mila.</td></tr>';
+  const deptText=dept.length?dept.map(([d,q])=>`${safe(d)}: ${q} pieces`).join(' • '):'Abhi department-wise sale data nahi.';
+  let insight=totalPieces?`${label} ${totalPieces} pieces sell hue. Sab se zyada movement ${top[0]?.name||'product'} ki rahi (${top[0]?.qty||0} pieces). ${deptText}.`:`${label} ke liye abhi koi completed sale record nahi mila.`;
+  out.innerHTML=`<div class="cards"><div class="card"><h3>${label} Sales</h3><p>${fmt(totalSales)}</p></div><div class="card"><h3>Pieces Sold</h3><p>${totalPieces}</p></div><div class="card"><h3>Estimated Gross Profit</h3><p>${fmt(profit)}</p></div><div class="card"><h3>Invoices</h3><p>${sales.length}</p></div></div><div class="mens-panel"><h4>🤖 MEHKA AI Insight</h4><p>${insight}</p><h4>Department-wise Pieces</h4><p>${deptText}</p><h4>Top Selling Products</h4><div class="table-wrap"><table><thead><tr><th>Product</th><th>Department</th><th>Pieces</th><th>Sales</th></tr></thead><tbody>${productRows}</tbody></table></div></div>`;
+  out.style.display='block';status.textContent=`${label} report ${startDate} se ${today} tak ke saved sales records par based hai.`;
+ }catch(e){status.textContent='Report load nahi ho saka: '+e.message;console.error(e);}
+}
+
+// MEHKA AI: voice/photo capture and safe structured preview
+let mehkaAiParsed = null;
+async function mehkaPreparePurchaseFields(){
+ const status=document.getElementById('aiScanStatus');
+ try{
+  await loadPurchasesModule();
+  const supRes=await db.from('suppliers').select('id,name').order('name');
+  if(supRes.error)throw supRes.error;
+  const sups=supRes.data||[],ss=document.getElementById('aiPurchaseSupplier'),ps=document.getElementById('aiPurchaseProduct');
+  ss.innerHTML='<option value="">Select exact supplier</option>'+sups.map(x=>'<option value="'+mensEscape(x.id)+'">'+mensEscape(x.name)+'</option>').join('');
+  ps.innerHTML='<option value="">Select exact product / variant</option>'+purchaseChoices.map((x,i)=>'<option value="'+i+'">'+mensEscape(x.name)+' | '+mensEscape(x.sku||'Product')+' | '+mensEscape(x.size||'')+' '+mensEscape(x.color||'')+' | Stock '+x.stock_qty+'</option>').join('');
+  const t=(mehkaAiParsed?.raw||'').toLowerCase();
+  const matchedSup=sups.filter(x=>t.includes(String(x.name||'').toLowerCase()));
+  if(matchedSup.length===1)ss.value=matchedSup[0].id;
+  const matchedProd=purchaseChoices.filter(x=>{const n=String(x.name||'').toLowerCase();return n.length>2&&t.includes(n);});
+  if(matchedProd.length===1){ps.value=String(purchaseChoices.indexOf(matchedProd[0]));document.getElementById('aiPurchaseRate').value=matchedProd[0].cost_price||0;}
+  const qm=t.match(/(?:qty|quantity|pieces?|pcs|adad|عدد)\s*(?:is|:)?\s*(\d{1,4})/i)||t.match(/\b(\d{1,4})\s*(?:pieces?|pcs|adad|عدد)\b/i)||t.match(/\b(\d{1,4})\s*(?:x|daffa)\b/i);
+  if(qm)document.getElementById('aiPurchaseQuantity').value=Number(qm[1]);
+  ps.onchange=()=>{const x=purchaseChoices[Number(ps.value)];document.getElementById('aiPurchaseRate').value=x?x.cost_price:0;};
+ }catch(e){status.textContent='Purchase details load nahi huay: '+e.message;}
+}
+async function mehkaSavePurchasePreview(){
+ const p=mehkaAiParsed,ss=document.getElementById('aiPurchaseSupplier'),ps=document.getElementById('aiPurchaseProduct');
+ const choice=ps.value===''?null:purchaseChoices[Number(ps.value)];
+ const qty=Number(document.getElementById('aiPurchaseQuantity').value),rate=Number(document.getElementById('aiPurchaseRate').value),paid=Number(document.getElementById('aiPurchasePaid').value);
+ const btn=document.getElementById('aiSavePurchaseBtn'),status=document.getElementById('aiScanStatus');
+ if(!p||p.type!=='Purchase'||!ss.value||!choice||!Number.isInteger(qty)||qty<1||!Number.isFinite(rate)||rate<0||!Number.isFinite(paid)||paid<0){alert('Supplier, exact product/variant, quantity, purchase rate aur paid amount verify karein.');return;}
+ if(paid>qty*rate){alert('Paid amount total purchase se zyada nahi ho sakta.');return;}
+ btn.disabled=true;status.textContent='Purchase save ho rahi hai aur stock update ho raha hai...';
+ try{
+  const {data,error}=await db.auth.getUser();if(error)throw error;if(!data.user)throw new Error('Pehle owner login karein.');
+  const invoiceNo='AI-PUR-'+Date.now();
+  const {error:saveError}=await db.rpc('create_mehka_purchase',{p_supplier_id:ss.value,p_invoice_no:invoiceNo,p_paid_amount:paid,p_payment_method:document.getElementById('aiPurchaseMethod').value,p_notes:'Saved from MEHKA AI Smart Entry | '+p.raw,p_items:[{product_id:choice.product_id,variant_id:choice.variant_id||null,quantity:qty,unit_cost:rate}]});
+  if(saveError)throw saveError;
+  status.textContent='Purchase save ho gayi. Invoice '+invoiceNo+' | '+qty+' pieces stock mein add ho gaye.';
+  document.getElementById('aiPreviewNote').textContent='Confirmed purchase database mein save hui aur selected product/variant ka stock purchase RPC ke zariye update hua.';
+  await loadPurchasesModule();if(typeof loadDashboard==='function')await loadDashboard();
+ }catch(e){status.textContent='Purchase save nahi hui: '+e.message;}
+ finally{btn.disabled=false;}
+}
+async function mehkaSaveSupplierPaymentPreview(){
+ const p=mehkaAiParsed, supplierId=document.getElementById('aiSupplierSelect').value;
+ const status=document.getElementById('aiScanStatus'),btn=document.getElementById('aiSaveSupplierPaymentBtn');
+ if(!p||p.type!=='Supplier Payment'||!p.amount||p.amount<=0){alert('Payment amount confirm nahi hua.');return;}
+ if(!supplierId){alert('Exact supplier select karein.');return;}
+ btn.disabled=true;status.textContent='Supplier payment save ho rahi hai...';
+ try{
+  const {data,error}=await db.auth.getUser();if(error)throw error;if(!data.user)throw new Error('Pehle owner login karein.');
+  const {error:saveError}=await db.from('supplier_payments').insert({owner_id:data.user.id,supplier_id:supplierId,amount:p.amount,payment_method:document.getElementById('aiSupplierPaymentMethod').value,payment_date:new Date().toISOString(),notes:'Saved from MEHKA AI Smart Entry | '+p.raw});
+  if(saveError)throw saveError;
+  status.textContent='Supplier payment database mein save ho gayi.';document.getElementById('aiPreviewNote').textContent='Confirmed supplier payment saved. Supplier due report refresh karein.';
+  if(typeof loadBusinessReports==='function')await loadBusinessReports();
+ }catch(e){status.textContent='Supplier payment save nahi hui: '+e.message;}
+ finally{btn.disabled=false;}
+}
+async function mehkaSaveExpensePreview(){
+ const p=mehkaAiParsed;if(!p||p.type!=='Expense'||!p.amount||p.amount<=0){alert('Expense amount confirm nahi hua.');return;}
+ const status=document.getElementById('aiScanStatus');const btn=document.getElementById('aiSaveExpenseBtn');btn.disabled=true;status.textContent='Expense save ho raha hai...';
+ try{const {data,error}=await db.auth.getUser();if(error)throw error;if(!data.user)throw new Error('Pehle owner login karein.');
+  const category=p.category||'Other';const {error:saveError}=await db.from('expenses').insert({owner_id:data.user.id,title:p.raw.slice(0,120),category,amount:p.amount,expense_date:mehkaLocalDate(new Date()),notes:'Saved from MEHKA AI Smart Entry | '+p.raw});if(saveError)throw saveError;
+  status.textContent='Expense database mein save ho gaya.';document.getElementById('aiPreviewNote').textContent='Confirmed expense saved successfully.';await loadExpenses();
+ }catch(e){status.textContent='Expense save nahi hua: '+e.message;}finally{btn.disabled=false;}
+}
+function mehkaStartVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const status=document.getElementById('aiScanStatus');
+ if(!SR){status.textContent='Is browser mein voice recognition available nahi. Chrome mein microphone permission dein ya text type karein.';return;}
+ const rec=new SR();rec.lang='ur-PK';rec.interimResults=false;rec.maxAlternatives=1;
+ status.textContent='Sun raha hai...';
+ rec.onresult=e=>{const t=e.results?.[0]?.[0]?.transcript||'';const box=document.getElementById('aiCommand');box.value=(box.value+' '+t).trim();status.textContent='Voice text mein convert ho gayi. Ab Analyse Entry dabayein.';};
+ rec.onerror=e=>status.textContent='Voice error: '+e.error+'. Aap text type kar sakte hain.';
+ rec.onend=()=>{document.getElementById('aiVoiceBtn').disabled=false;};
+ document.getElementById('aiVoiceBtn').disabled=true;rec.start();
+}
+async function mehkaScanPhoto(input){
+ const file=input.files?.[0];if(!file)return;
+ const status=document.getElementById('aiScanStatus');status.textContent='Photo read ho rahi hai...';
+ try{
+  if(!window.Tesseract){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('OCR library load nahi hui'));document.head.appendChild(sc);});}
+  const result=await Tesseract.recognize(file,'eng+urd',{logger:m=>{if(m.status)status.textContent='Photo scan: '+m.status+' '+Math.round((m.progress||0)*100)+'%';}});
+  const text=result.data?.text||'';document.getElementById('aiCommand').value=(document.getElementById('aiCommand').value+'\n'+text).trim();
+  status.textContent=text.trim()?'Photo ka text nikal liya. Ab details check karke Analyse Entry dabayein.':'Photo se readable text nahi mila; clear photo bhejein ya details type karein.';
+ }catch(e){status.textContent='Photo scan nahi ho saka: '+e.message;}
+}
+function mehkaMoney(text){const m=String(text).replace(/,/g,'').match(/(?:rs\.?|pkr|rupees?|rupay|रुपये|روپے)?\s*(\d{2,7})(?:\s*(?:rs|pkr|rupay|rupees?))?/i);return m?Number(m[1]):null;}
+async function mehkaAnalyseEntry(){
+ if(!saleProducts.length){await loadSalesModule();}
+ const raw=document.getElementById('aiCommand').value.trim();const box=document.getElementById('aiPreview'),out=document.getElementById('aiPreviewDetails'),btn=document.getElementById('aiUseSaleBtn');
+ if(!raw){alert('Pehle voice, text ya photo se details dein.');return;}
+ const t=raw.toLowerCase(),amount=mehkaMoney(raw);let type='Needs review',summary='AI ne details receive kar li hain.',product=null,category='Other';
+ if(/noor\s*bhai|supplier|سپلائر/.test(t)&&/(diye|payment|ادا|diy|bheje|paid)/.test(t)){type='Supplier Payment';summary='Supplier payment detect hui. Supplier aur payment method select karke confirm karein.';}
+ else if(/kharcha|expense|transport|bijli|rent|چائے|خرچہ/.test(t)){type='Expense';summary='Expense detect hua. Amount aur category verify karke confirm karein.';if(/transport|fuel|petrol|rickshaw/.test(t))category='Transport';else if(/bijli|electric/.test(t))category='Utilities';else if(/rent|kiraya/.test(t))category='Rent';else if(/chai|چائے|food|khana/.test(t))category='Food';}
+ else if(/purchase|kharida|khareeda|maal aya|stock aya|خریدا/.test(t)){type='Purchase';summary='Purchase detect hui. Supplier, exact variant, quantity aur purchase rate Purchase module mein verify karein.';}
+ else if(/becha|sale|sold|فروخت/.test(t)){
+  type='Sale';summary='Sale detect hui. Product catalogue se exact matching zaroori hai.';
+  const candidates=(saleProducts||[]).filter(p=>t.includes(String(p.name||'').toLowerCase())||String(p.name||'').toLowerCase().split(/\s+/).some(w=>w.length>3&&t.includes(w)));
+  if(candidates.length===1)product=candidates[0];else if(candidates.length>1)summary='Multiple products match ho rahe hain. Sale bill mein exact variant select karein.';
+ }
+ mehkaAiParsed={raw,type,amount,product,category};
+ out.innerHTML='<p><b>Type:</b> '+mensEscape(type)+'</p><p><b>Details:</b> '+mensEscape(summary)+'</p><p><b>Amount mentioned:</b> '+(amount?'PKR '+amount.toLocaleString():'Not clearly found')+'</p>'+(product?'<p><b>Possible product:</b> '+mensEscape(product.name+' | '+(product.size||'')+' '+(product.color||''))+' | Purchase rate from catalogue: PKR '+Number(product.cost_price||0).toLocaleString()+'</p>':'')+'<p><b>Category:</b> '+mensEscape(category)+'</p><p><b>Original input:</b> '+mensEscape(raw)+'</p>';
+ btn.style.display=type==='Sale'&&product?'inline-block':'none';document.getElementById('aiSaveExpenseBtn').style.display=type==='Expense'&&amount?'inline-block':'none';
+ const payFields=document.getElementById('aiSupplierPaymentFields');payFields.style.display=type==='Supplier Payment'&&amount?'block':'none';
+ const purchaseFields=document.getElementById('aiPurchaseFields');purchaseFields.style.display=type==='Purchase'?'block':'none';
+ if(type==='Purchase')await mehkaPreparePurchaseFields();
+ if(type==='Supplier Payment'&&amount){const sel=document.getElementById('aiSupplierSelect');sel.innerHTML='<option value="">Loading suppliers...</option>';const {data:suppliers,error}=await db.from('suppliers').select('id,name').order('name');if(error){sel.innerHTML='<option value="">Supplier list unavailable</option>';summary+=' Supplier list error: '+error.message;}else{const rows=suppliers||[];sel.innerHTML='<option value="">Select exact supplier</option>'+rows.map(x=>'<option value="'+mensEscape(x.id)+'">'+mensEscape(x.name)+'</option>').join('');const matched=rows.filter(x=>t.includes(String(x.name||'').toLowerCase()));if(matched.length===1)sel.value=matched[0].id;}}
+ box.style.display='block';
+ document.getElementById('aiPreviewNote').textContent='Yeh proposed reading hai, confirmed database entry nahi. Product/variant aur amount verify karein.';
+}
+async function mehkaUseSalePreview(){
+ if(!mehkaAiParsed?.product){alert('Exact product match nahi mila. Sale module mein manually select karein.');return;}
+ await loadSalesModule();const p=mehkaAiParsed.product;const fresh=saleProducts.find(x=>x.variant_id===p.variant_id)||saleProducts.find(x=>x.id===p.id&&x.sku===p.sku);
+ if(!fresh){alert('Yeh exact variant ab stock mein available nahi. Sale module mein dobara check karein.');return;}
+ const idx=saleProducts.indexOf(fresh);document.getElementById('saleProduct').value=String(idx);document.getElementById('salePrice').value=mehkaAiParsed.amount||fresh.sale_price||0;document.getElementById('saleQuantity').value=1;
+ showModule('sales');document.getElementById('saleProduct').value=String(idx);document.getElementById('salePrice').value=mehkaAiParsed.amount||fresh.sale_price||0;
+ document.getElementById('saleMessage').textContent='AI ne product aur rate Sale Bill mein bhej diya. Quantity/variant check karke Add Product to Bill aur Save Sale karein.';
+}
+
 async function showModule(moduleName){
  document.querySelectorAll('#dashboard .module').forEach(m=>m.classList.add('hidden'));
  const target=document.getElementById(moduleName+'Module');if(!target){alert('Module not found: '+moduleName);return;}target.classList.remove('hidden');
- if(moduleName==='dashboard')await loadDashboard();
+ if(moduleName==='dashboard')await loadDashboard();if(moduleName==='ai')await mehkaLoadBusinessInsights();
  if(moduleName==='mens'){await loadSuppliersModule();await loadMensProducts();}
  if(moduleName==='ladies'){await loadSuppliersModule();await loadLadiesProducts();}
  if(moduleName==='kids'){await loadSuppliersModule();await loadKidsProducts();}
@@ -3204,78 +3377,5 @@ function showDashboard(){
 
 </script>
 
-<script>
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('MEHKA app install support:', err)));
-}
-</script>
-<script>/* MEHKA V2 safe correction build */</script>
-
-<script>
-// ===== SELF-CONTAINED OFFLINE CANVAS 3D GARMENT STUDIO =====
-let mehka3D={canvas:null,ctx:null,angle:0,tilt:0,auto:true,drag:false,lastX:0,lastY:0,zoom:1,raf:0};
-function init3DStudio(){
- const host=document.getElementById('mehka3dViewport');if(!host||mehka3D.canvas)return;
- const canvas=document.createElement('canvas');canvas.width=900;canvas.height=650;canvas.setAttribute('aria-label','Interactive 3D garment preview');host.innerHTML='';host.appendChild(canvas);mehka3D.canvas=canvas;mehka3D.ctx=canvas.getContext('2d');
- const point=(x,y,z)=>{const a=mehka3D.angle,ca=Math.cos(a),sa=Math.sin(a),xt=x*ca-z*sa,zt=x*sa+z*ca,tilt=mehka3D.tilt;const yt=y*Math.cos(tilt)-zt*Math.sin(tilt),zz=y*Math.sin(tilt)+zt*Math.cos(tilt);const scale=470/(5.6+zz);return [450+xt*scale,320-yt*scale,scale];};
- canvas.addEventListener('pointerdown',e=>{mehka3D.drag=true;mehka3D.lastX=e.clientX;mehka3D.lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
- canvas.addEventListener('pointermove',e=>{if(!mehka3D.drag)return;const dx=e.clientX-mehka3D.lastX,dy=e.clientY-mehka3D.lastY;mehka3D.lastX=e.clientX;mehka3D.lastY=e.clientY;mehka3D.angle+=dx*.012;mehka3D.tilt=Math.max(-.65,Math.min(.65,mehka3D.tilt+dy*.006));});
- canvas.addEventListener('pointerup',()=>mehka3D.drag=false);canvas.addEventListener('pointercancel',()=>mehka3D.drag=false);
- canvas.addEventListener('wheel',e=>{e.preventDefault();mehka3D.zoom=Math.max(.72,Math.min(1.45,mehka3D.zoom*(e.deltaY>0?.94:1.06)));},{passive:false});
- const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),d=Math.min(devicePixelRatio||1,2);canvas.width=w*d;canvas.height=h*d;canvas.style.width=w+'px';canvas.style.height=h+'px';mehka3D.ctx.setTransform(d,0,0,d,0,0);};
- if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else window.addEventListener('resize',resize);resize();
- const draw=()=>{mehka3D.raf=requestAnimationFrame(draw);if(mehka3D.auto&&!mehka3D.drag)mehka3D.angle+=.004;drawGarmentCanvas();};draw();
- document.getElementById('designViewStatus').textContent='Offline 3D preview ready';
-}
-function drawGarmentCanvas(){
- const c=mehka3D.canvas,ctx=mehka3D.ctx;if(!c||!ctx)return;const w=c.clientWidth||900,h=c.clientHeight||470;ctx.clearRect(0,0,w,h);
- const bg=ctx.createRadialGradient(w*.5,h*.38,10,w*.5,h*.5,Math.max(w,h)*.7);bg.addColorStop(0,'#294666');bg.addColorStop(1,'#091321');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
- const cx=w/2,cy=h/2,scale=Math.min(w/900,h/650)*mehka3D.zoom;
- ctx.save();ctx.translate(cx-w*.5,cy-h*.5);ctx.scale(scale,scale);ctx.translate(0,0);
- const main=document.getElementById('designColor')?.value||'#244b78',accent=document.getElementById('designAccent')?.value||'#e6c477',type=document.getElementById('designGarment')?.value||'shirt',style=document.getElementById('designStyle')?.value||'classic';
- const project=(x,y,z)=>{const a=mehka3D.angle,ca=Math.cos(a),sa=Math.sin(a),xx=x*ca-z*sa,zz=x*sa+z*ca,t=mehka3D.tilt,yy=y*Math.cos(t)-zz*Math.sin(t),zzz=y*Math.sin(t)+zz*Math.cos(t),sc=440/(5.4+zzz);return [450+xx*sc,320-yy*sc]};
- const poly=(pts,fill,stroke=accent,lw=2)=>{ctx.beginPath();pts.forEach((p,i)=>{const q=project(...p);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();};
- const line=(pts,color=accent,lw=3)=>{ctx.beginPath();pts.forEach((p,i)=>{const q=project(...p);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.stroke();};
- const shade=(hex,alpha)=>{ctx.globalAlpha=alpha;};
- if(['shirt','tshirt','polo','jacket'].includes(type)){
-  const relaxed=style==='baggy'?1.15:style==='slim'?.88:1,ww=.62*relaxed;
-  const body=[[-ww,.78,.12],[-.34,.95,.12],[-.17,.82,.13],[0,.75,.13],[.17,.82,.13],[.34,.95,.12],[ww,.78,.12],[.57,-.85,.12],[-.57,-.85,.12]];
-  poly(body,main,'#72d7ff',3);
-  poly([[-.34,.95,.12],[-.18,1.12,.12],[0,.91,.14],[.18,1.12,.12],[.34,.95,.12],[.18,.76,.15],[0,.58,.16],[-.18,.76,.15]],'#163c60',accent,2);
-  const sleeveL=[[-.34,.94,.1],[-.58,.82,.08],[-.98,.35,.05],[-.8,.14,.08],[-.48,.48,.15],[-.25,.76,.15]],sleeveR=sleeveL.map(([x,y,z])=>[-x,y,z]);
-  poly(sleeveL,main,'#62caff',3);poly(sleeveR,main,'#62caff',3);
-  if(type==='shirt'||type==='polo'||type==='jacket'){
-   poly([[-.18,1.12,.16],[0,.91,.22],[.18,1.12,.16],[.1,.72,.2],[0,.62,.22],[-.1,.72,.2]],accent,'#fff0b5',1.5);
-   line([[0,.62,.22],[0,-.78,.18]],accent,3);for(let y=.38;y>-.48;y-=.22){const p=project(0,y,.23);ctx.beginPath();ctx.arc(p[0],p[1],3,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();}
-  }else{line([[-.16,.78,.18],[0,.58,.2],[.16,.78,.18]],accent,2);}
-  if(style==='cargo'||type==='jacket'){poly([[-.48,-.02,.2],[-.13,-.02,.2],[-.13,-.38,.2],[-.48,-.38,.2]],'#183c5e',accent,2);poly([[.13,-.02,.2],[.48,-.02,.2],[.48,-.38,.2],[.13,-.38,.2]],'#183c5e',accent,2);}
-  line([[-.56,-.84,.14],[.56,-.84,.14]],accent,3);
- }else{
-  const wide=style==='baggy'?.45:style==='slim'?.25:.34,top=style==='baggy'?.72:.62;
-  poly([[-.46,top,.14],[.46,top,.14],[.42,.34,.14],[.12,.28,.14],[0,.3,.14],[-.12,.28,.14],[-.42,.34,.14]],main,'#72d7ff',3);
-  poly([[-.42,.34,.14],[-.06,.3,.14],[-.1,-.95,.12],[-.53,-.95,.12]],main,'#72d7ff',3);
-  poly([[.06,.3,.14],[.42,.34,.14],[.53,-.95,.12],[.1,-.95,.12]],main,'#72d7ff',3);
-  line([[-.46,top,.18],[.46,top,.18]],accent,3);line([[0,.3,.19],[0,-.55,.18]],accent,2);
-  if(type==='jeans'){line([[-.37,.2,.18],[-.22,-.08,.18],[-.22,-.32,.18]],accent,2);line([[.37,.2,.18],[.22,-.08,.18],[.22,-.32,.18]],accent,2);}
-  if(style==='cargo'){for(const x of [-.34,.34])poly([[x-.12,-.05,.2],[x+.12,-.05,.2],[x+.12,-.42,.2],[x-.12,-.42,.2]],'#183c5e',accent,2);}
-  line([[-.53,-.95,.14],[-.1,-.95,.14]],accent,3);line([[.1,-.95,.14],[.53,-.95,.14]],accent,3);
- }
- // floor glow and studio rings
- ctx.restore();ctx.save();ctx.globalAlpha=.45;ctx.strokeStyle='#56caff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(cx,h*.84,w*.19,h*.035,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=.16;ctx.beginPath();ctx.ellipse(cx,h*.84,w*.27,h*.06,0,0,Math.PI*2);ctx.stroke();ctx.restore();
-}
-function build3DGarment(){init3DStudio();document.getElementById('designViewStatus').textContent='Offline 3D preview · '+(document.getElementById('designGarment')?.value||'garment').toUpperCase();}
-function rotateDesign(dir){mehka3D.angle+=dir*Math.PI/4;drawGarmentCanvas();}
-function toggleDesignRotation(){mehka3D.auto=!mehka3D.auto;document.getElementById('designRotateBtn').textContent='Auto Rotate: '+(mehka3D.auto?'On':'Off');}
-function resetDesignCamera(){mehka3D.angle=0;mehka3D.tilt=0;mehka3D.zoom=1;}
-function designPayload(){return{id:'d_'+Date.now(),name:document.getElementById('designName').value||'Untitled Design',garment:document.getElementById('designGarment').value,color:document.getElementById('designColor').value,accent:document.getElementById('designAccent').value,style:document.getElementById('designStyle').value,notes:document.getElementById('designNotes').value,updatedAt:new Date().toISOString()};}
-function getDesignDrafts(){try{return JSON.parse(localStorage.getItem('mehka_3d_design_drafts')||'[]');}catch(e){return[];}}
-function renderDesignDrafts(){const el=document.getElementById('savedDesignList');if(!el)return;const a=getDesignDrafts();el.innerHTML=a.length?a.map(d=>`<div class="design-draft"><div><strong>${mensEscape(d.name)}</strong><div style="font-size:10px;color:#91a5c0">${mensEscape(d.garment)} · ${mensEscape(d.style)}</div></div><button type="button" onclick="load3DDesign('${d.id}')">Load</button></div>`).join(''):'<p>No saved drafts yet.</p>';}
-function save3DDesign(){const d=designPayload(),a=getDesignDrafts();a.unshift(d);try{localStorage.setItem('mehka_3d_design_drafts',JSON.stringify(a.slice(0,50)));renderDesignDrafts();alert('Design draft saved on this device.');}catch(e){alert('Draft save nahi ho saka: '+e.message);}}
-function load3DDesign(id){const d=getDesignDrafts().find(x=>x.id===id);if(!d)return;document.getElementById('designName').value=d.name;document.getElementById('designGarment').value=d.garment;document.getElementById('designColor').value=d.color;document.getElementById('designAccent').value=d.accent;document.getElementById('designStyle').value=d.style;document.getElementById('designNotes').value=d.notes||'';build3DGarment();}
-function export3DDesign(){const b=new Blob([JSON.stringify(designPayload(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='MEHKA_Design_'+Date.now()+'.json';a.click();URL.revokeObjectURL(u);}
-function updateConnectionStatus(){const el=document.getElementById('connectionStatus');if(!el)return;const online=navigator.onLine;el.textContent=online?'Online · Cloud database available':'Offline · 3D Studio and saved drafts work; cloud records need internet';el.classList.toggle('offline',!online);}
-window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);document.addEventListener('DOMContentLoaded',updateConnectionStatus);
-
-
-</script>
 </body>
+</html>
