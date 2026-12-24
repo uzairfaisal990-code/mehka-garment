@@ -41,6 +41,13 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left;white-space:nowr
  .panel{padding:15px}
 }
 </style>
+<style>
+#productsModule input,#productsModule select{max-width:100%;box-sizing:border-box}
+#productsModule .table-wrap{overflow-x:auto}
+#productsModule table{min-width:900px}
+#productsModule button{cursor:pointer}
+#productsModule .mens-panel{border:1px solid #1687ff55;box-shadow:0 0 16px #1687ff18}
+</style>
 </head>
 
 <body>
@@ -504,36 +511,28 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <h2>All Products Inventory</h2>
 
 <div class="mens-panel">
-  <h3>Complete Stock Overview</h3>
-
-  <input
-    id="allProductsSearch"
-    placeholder="Search all products..."
-    oninput="filterAllProducts()"
-  >
-
-  <button type="button" onclick="loadAllProducts()">
-    Refresh Products
-  </button>
-
+  <h3>Complete Stock Overview — Product + Size + Colour + SKU</h3>
+  <input id="allProductsSearch" placeholder="Search product, SKU/barcode, size, colour, department..." oninput="filterAllProducts()" style="width:100%;padding:12px;margin:8px 0">
+  <button type="button" onclick="loadAllProducts()">Refresh Products</button>
+  <p id="inventoryMessage" aria-live="polite">Search mein product ya variant SKU likhein.</p>
   <div class="table-wrap">
     <table>
-      <thead>
-        <tr>
-          <th>Department</th>
-          <th>Product</th>
-          <th>Category</th>
-          <th>Size / Colour</th>
-          <th>Cost</th>
-          <th>Sale</th>
-          <th>Stock</th>
-        </tr>
-      </thead>
-      <tbody id="allProductsList">
-        <tr><td colspan="7">Open Products to load inventory.</td></tr>
-      </tbody>
+      <thead><tr><th>Department</th><th>Product</th><th>SKU / Barcode</th><th>Size</th><th>Colour</th><th>Cost</th><th>Sale</th><th>Available Stock</th><th>Action</th></tr></thead>
+      <tbody id="allProductsList"><tr><td colspan="9">Open Products to load inventory.</td></tr></tbody>
     </table>
   </div>
+</div>
+<div class="mens-panel">
+  <h3>Manual Stock In / Out / Correction</h3>
+  <p>Sirf selected product/variant ka stock adjust hoga. Stock zero se neeche nahi ja sakta.</p>
+  <label>Product / Variant</label>
+  <select id="stockAdjustChoice" style="width:100%;padding:12px;margin:7px 0"><option value="">Refresh inventory first</option></select>
+  <label>Stock change (+ add / − reduce)</label>
+  <input id="stockAdjustQty" type="number" step="1" placeholder="Misal: 5 ya -2" style="width:100%;padding:12px;margin:7px 0">
+  <label>Reason</label>
+  <input id="stockAdjustReason" maxlength="120" placeholder="Opening stock correction / damaged / found stock" style="width:100%;padding:12px;margin:7px 0">
+  <button type="button" onclick="applyManualStockAdjustment()">Confirm Stock Adjustment</button>
+  <p id="stockAdjustMessage" aria-live="polite"></p>
 </div>
 
 </section>
@@ -1775,72 +1774,107 @@ document.getElementById("kidsProductForm").addEventListener("submit", async func
 
 let allProductsCache = [];
 
+let allInventoryRows = [];
 async function loadAllProducts() {
   const list = document.getElementById("allProductsList");
-
-  list.innerHTML = '<tr><td colspan="7">Loading products...</td></tr>';
-
+  const message = document.getElementById("inventoryMessage");
+  list.innerHTML = '<tr><td colspan="9">Loading products and variants...</td></tr>';
   try {
-    const { data, error } = await db
-      .from("products")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) throw error;
-
-    allProductsCache = data || [];
-    renderAllProducts(allProductsCache);
-
-  } catch (error) {
-    list.innerHTML =
-      '<tr><td colspan="7">Error: ' +
-      mensEscape(error.message) + '</td></tr>';
-  }
-}
-
-function renderAllProducts(products) {
-  const list = document.getElementById("allProductsList");
-
-  if (!products.length) {
-    list.innerHTML =
-      '<tr><td colspan="7">No products found.</td></tr>';
-    return;
-  }
-
-  list.innerHTML = products.map(function(p) {
-    return `
-      <tr>
-        <td>${mensEscape(p.department)}</td>
-        <td>${mensEscape(p.name)}</td>
-        <td>${mensEscape(p.category)}</td>
-        <td>${mensEscape(p.size)} / ${mensEscape(p.color)}</td>
-        <td>PKR ${Number(p.cost_price).toLocaleString()}</td>
-        <td>PKR ${Number(p.sale_price).toLocaleString()}</td>
-        <td>${Number(p.stock_qty)}</td>
-      </tr>
-    `;
-  }).join("");
-}
-
-function filterAllProducts() {
-  const term = document.getElementById("allProductsSearch")
-    .value.toLowerCase().trim();
-
-  const filtered = allProductsCache.filter(function(p) {
-    return [
-      p.department,
-      p.name,
-      p.sku,
-      p.category,
-      p.brand,
-      p.size,
-      p.color
-    ].some(function(value) {
-      return String(value || "").toLowerCase().includes(term);
+    const {data:userData,error:userError}=await db.auth.getUser();
+    if(userError) throw userError;
+    if(!userData.user) throw new Error("Please login again.");
+    const ownerId=userData.user.id;
+    const {data:products,error}=await db.from("products").select("id,owner_id,department,name,brand,sku,category,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",ownerId).order("name");
+    if(error) throw error;
+    allProductsCache=products||[];
+    const ids=allProductsCache.map(p=>p.id);
+    let variants=[];
+    if(ids.length){
+      const vr=await db.from("product_variants").select("id,owner_id,product_id,sku,size,color,cost_price,sale_price,stock_qty,active").eq("owner_id",ownerId).in("product_id",ids).order("sku");
+      if(vr.error) throw vr.error;
+      variants=vr.data||[];
+    }
+    const withVariants=new Set(variants.map(v=>String(v.product_id)));
+    const productById=new Map(allProductsCache.map(p=>[String(p.id),p]));
+    allInventoryRows=variants.map(v=>{
+      const p=productById.get(String(v.product_id))||{};
+      return {kind:"variant",id:v.id,product_id:p.id,owner_id:ownerId,department:p.department,name:p.name,brand:p.brand,sku:v.sku||"",category:p.category,size:v.size,color:v.color,cost_price:v.cost_price,sale_price:v.sale_price,stock_qty:Number(v.stock_qty||0),active:v.active};
     });
-  });
-
+    allProductsCache.filter(p=>!withVariants.has(String(p.id))).forEach(p=>{
+      allInventoryRows.push({...p,kind:"product",id:p.id,product_id:p.id,stock_qty:Number(p.stock_qty||0)});
+    });
+    renderAllProducts(allInventoryRows);
+    const choice=document.getElementById("stockAdjustChoice");
+    choice.innerHTML='<option value="">Select exact product / variant</option>'+allInventoryRows.map((r,i)=>
+      `<option value="${i}">${mensEscape(r.name||"Product")} | ${mensEscape(r.sku||"No SKU")} | ${mensEscape(r.size||"")} ${mensEscape(r.color||"")} | Stock ${r.stock_qty}</option>`
+    ).join("");
+    if(message) message.textContent=`${allInventoryRows.length} product/variant rows loaded.`;
+  } catch(error) {
+    list.innerHTML='<tr><td colspan="9">Error: '+mensEscape(error.message)+'</td></tr>';
+    if(message) message.textContent="Inventory load failed: "+error.message;
+  }
+}
+function renderAllProducts(rows) {
+  const list=document.getElementById("allProductsList");
+  if(!rows.length){list.innerHTML='<tr><td colspan="9">No matching product or variant found.</td></tr>';return;}
+  list.innerHTML=rows.map((p,i)=>`
+    <tr>
+      <td>${mensEscape(p.department||"-")}</td>
+      <td><b>${mensEscape(p.brand||"")} ${mensEscape(p.name||"-")}</b><br><small>${p.kind==="variant"?"Variant":"Legacy product"}</small></td>
+      <td>${mensEscape(p.sku||"-")}</td>
+      <td>${mensEscape(p.size||"-")}</td>
+      <td>${mensEscape(p.color||"-")}</td>
+      <td>PKR ${Number(p.cost_price||0).toLocaleString()}</td>
+      <td>PKR ${Number(p.sale_price||0).toLocaleString()}</td>
+      <td><b>${Number(p.stock_qty||0)}</b></td>
+      <td><button type="button" onclick="selectStockAdjustment(${i})">Adjust</button></td>
+    </tr>`).join("");
+}
+function filterAllProducts() {
+  const term=(document.getElementById("allProductsSearch").value||"").toLowerCase().trim();
+  const filtered=allInventoryRows.filter(p=>[
+    p.department,p.name,p.brand,p.sku,p.category,p.size,p.color
+  ].some(v=>String(v||"").toLowerCase().includes(term)));
   renderAllProducts(filtered);
+}
+function selectStockAdjustment(index){
+  const row=allInventoryRows[index];
+  if(!row)return;
+  document.getElementById("stockAdjustChoice").value=String(index);
+  document.getElementById("stockAdjustQty").focus();
+}
+async function applyManualStockAdjustment(){
+  const msg=document.getElementById("stockAdjustMessage");
+  const idx=document.getElementById("stockAdjustChoice").value;
+  const delta=Number(document.getElementById("stockAdjustQty").value);
+  const reason=(document.getElementById("stockAdjustReason").value||"").trim();
+  const row=allInventoryRows[Number(idx)];
+  if(!row){msg.textContent="Pehle exact product/variant select karein.";return;}
+  if(!Number.isInteger(delta)||delta===0){msg.textContent="Stock change whole number hona chahiye, zero nahi.";return;}
+  if(Number(row.stock_qty)+delta<0){msg.textContent="Available stock se zyada reduce nahi kar sakte.";return;}
+  if(!reason){msg.textContent="Reason likhna zaroori hai.";return;}
+  if(!confirm(`${row.name} ${row.size||""} ${row.color||""}: stock ${row.stock_qty} se ${Number(row.stock_qty)+delta} hoga. Confirm?`))return;
+  msg.textContent="Saving stock movement...";
+  try{
+    const {data:userData,error:userError}=await db.auth.getUser();
+    if(userError)throw userError;
+    if(!userData.user)throw new Error("Please login again.");
+    const payload={
+      owner_id:userData.user.id,
+      product_id:row.product_id,
+      variant_id:row.kind==="variant"?row.id:null,
+      movement_type:"Adjustment",
+      quantity_change:delta,
+      notes:reason
+    };
+    const {error}=await db.from("stock_movements").insert(payload);
+    if(error)throw error;
+    msg.textContent="Stock adjustment saved. Inventory refreshing...";
+    document.getElementById("stockAdjustQty").value="";
+    document.getElementById("stockAdjustReason").value="";
+    await loadAllProducts();
+    msg.textContent="Stock updated successfully.";
+  }catch(error){msg.textContent="Stock adjustment failed: "+error.message;}
 }
 /* SALES MODULE - VARIANT-AWARE DATA LOADER */
 let saleProducts=[]; let saleCustomers=[]; let saleCart=[];
@@ -3296,6 +3330,16 @@ async function mehkaSaveExpensePreview(){
   const category=p.category||'Other';const {error:saveError}=await db.from('expenses').insert({owner_id:data.user.id,title:p.raw.slice(0,120),category,amount:p.amount,expense_date:mehkaLocalDate(new Date()),notes:'Saved from MEHKA AI Smart Entry | '+p.raw});if(saveError)throw saveError;
   status.textContent='Expense database mein save ho gaya.';document.getElementById('aiPreviewNote').textContent='Confirmed expense saved successfully.';await loadExpenses();
  }catch(e){status.textContent='Expense save nahi hua: '+e.message;}finally{btn.disabled=false;}
+}
+function mehkaSpeakReply(message){
+ try{
+  if(!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(String(message||""));
+  utterance.lang="en-PK";
+  utterance.rate=0.95;
+  window.speechSynthesis.speak(utterance);
+ }catch(e){console.warn("Voice reply unavailable",e);}
 }
 function mehkaStartVoice(){
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
