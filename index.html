@@ -3798,7 +3798,7 @@ function mehkaAiProductMatches(raw){
  const text=' '+mehkaAiNorm(raw)+' ',out=[];
  for(const p of mehkaAiAllProducts){
   const name=mehkaAiNorm(p.name);if(!name)continue;
-  const words=name.split(' ').filter(w=>w.length>1);if(!words.length||!words.every(w=>text.includes(' '+w+' ')))continue;
+  const words=name.split(' ').filter(w=>w.length>1&&!['mens','men','ladies','lady','boys','boy','kids','kid','baby','womens','women'].includes(w));if(!words.length||!words.every(w=>text.includes(' '+w+' ')))continue;
   const pos=text.indexOf(' '+name+' ');const local=text.slice(Math.max(0,pos-24),Math.min(text.length,pos+name.length+24));const dept=mehkaAiDeptHint(local);if(dept&&String(p.department||'').toLowerCase()!==dept.toLowerCase())continue;out.push({product:p,pos:Math.max(0,pos),length:name.length});
  }
  out.sort((a,b)=>b.length-a.length||a.pos-b.pos);return out;
@@ -3910,7 +3910,7 @@ async function mehkaAnalyseEntry(){
   document.getElementById('aiUseSaleBtn').style.display='none';mehkaAiSetSaveButton(type==='Sale', '✓ Review & Save Sale');document.getElementById('aiSaveExpenseBtn').style.display=type==='Expense'&&amount>0?'inline-block':'none';document.getElementById('aiSupplierPaymentFields').style.display=type==='Supplier Payment'&&amount>0?'block':'none';document.getElementById('aiPurchaseFields').style.display=type==='Purchase'?'block':'none';document.getElementById('aiStockPreview').style.display='none';
   if(type==='Purchase')await mehkaPreparePurchaseFields();
   if(type==='Supplier Payment'&&amount>0){const sel=document.getElementById('aiSupplierSelect');const {data:sups,error}=await db.from('suppliers').select('id,name').order('name');if(error)throw error;sel.innerHTML='<option value="">Select exact supplier</option>'+(sups||[]).map(x=>`<option value="${mensEscape(x.id)}">${mensEscape(x.name)}</option>`).join('');const m=(sups||[]).filter(x=>raw.toLowerCase().includes(String(x.name||'').toLowerCase()));if(m.length===1)sel.value=m[0].id;}
-  box.style.display='block';document.getElementById('aiPreviewNote').textContent='AI-assisted preview hai. Koi sale abhi database mein save nahi hui. Exact product, variant, quantity aur rate verify karein.';mehkaAiRenderBatch();if(type==='Stock In')await mehkaAiShowStockPreview(1);if(type==='Stock Out')await mehkaAiShowStockPreview(-1);
+  box.style.display='block';document.getElementById('aiPreviewNote').textContent=type==='Sale'?'Sale ka draft tayyar hai. Quantity aur exact size/colour select karein; phir neeche ✓ Confirm & Save Sale + Reduce Stock dabayein. Agar product catalogue mein na mile to new product details complete karein.': 'AI-assisted preview hai. Koi record abhi database mein save nahi hua. Details verify karein.';mehkaAiRenderBatch();if(type==='Sale'){const saveBtn=document.getElementById('aiCommitSaleBtn');if(saveBtn){saveBtn.style.display='inline-block';saveBtn.disabled=false;saveBtn.textContent='✓ Confirm & Save Sale + Reduce Stock';}}if(type==='Stock In')await mehkaAiShowStockPreview(1);if(type==='Stock Out')await mehkaAiShowStockPreview(-1);
  }catch(e){document.getElementById('aiScanStatus').textContent='Analysis error: '+e.message;}
 }
 function mehkaSpeakReply(message){try{if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(message||''));u.lang='ur-PK';u.rate=.95;window.speechSynthesis.speak(u);}catch(e){console.warn('Voice reply unavailable',e);}}
