@@ -50,6 +50,11 @@ button:hover{box-shadow:0 0 16px rgba(22,135,255,.48);border-color:#63bdff!impor
 input:focus,select:focus,textarea:focus{outline:2px solid rgba(22,135,255,.7)!important;box-shadow:0 0 12px rgba(22,135,255,.25)!important;}
 @media(max-width:700px){.mens-panel{padding:12px!important;}nav{gap:6px!important;}nav button{font-size:12px;padding:9px 10px;}}
 
+
+.mehka-section-search input:focus{outline:2px solid #1687ff;box-shadow:0 0 14px #1687ff66}
+button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:640px){nav{display:flex;flex-wrap:wrap;gap:7px}nav button{flex:1 1 42%;min-width:125px}.mens-panel, .panel{padding:12px!important}.table-wrap{overflow-x:auto}input,select,textarea,button{max-width:100%}}
+
 </style>
 <style>
 #productsModule input,#productsModule select{max-width:100%;box-sizing:border-box}
@@ -270,6 +275,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
    <p id="aiPreviewNote">Database mein save karne se pehle tamam details verify karein.</p>
    <button type="button" id="aiSpeakReplyBtn" onclick="mehkaSpeakReply(document.getElementById('aiPreviewNote').textContent)">🔊 Jawab sunayein</button>
    <button type="button" id="aiUseSaleBtn" onclick="mehkaUseSalePreview()" style="display:none">Open Sale Bill with These Details</button>
+   <button type="button" id="aiCommitSaleBtn" onclick="mehkaCommitAiSale()" style="display:none;background:#087b45;color:#fff;font-weight:700">✓ Confirm &amp; Save Sale + Reduce Stock</button>
    <button type="button" id="aiSaveExpenseBtn" onclick="mehkaSaveExpensePreview()" style="display:none">Confirm & Save Expense</button>
    <div id="aiPurchaseFields" style="display:none;margin-top:12px;border-top:1px solid #1687ff;padding-top:12px">
     <h4>Purchase Confirmation</h4>
@@ -324,6 +330,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <section id="mensModule" class="module hidden">
 
 <h2>Mens Department</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search mens" placeholder="🔎 Search in Mens..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 <div class="mens-panel">
 <h3>Import Confirmed Mens Product Variety</h3>
 <p>Yeh button confirmed Mens product master names ko ek saath add karega. Existing same-name Mens products skip honge. Sizes/colours ko alag variants ke taur par neeche add karein; har variant ka barcode automatic banega. Deleted items import nahi honge.</p>
@@ -452,6 +459,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <section id="ladiesModule" class="module hidden">
 
 <h2>Ladies Department</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search ladies" placeholder="🔎 Search in Ladies..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 <div class="mens-panel"><h3>Import Ladies Variety</h3><p>Ladies department is separate. Its exact finalized catalogue is not included in the current file, so no guessed products will be imported.</p></div>
 
 <div class="mens-panel">
@@ -546,6 +554,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <section id="kidsModule" class="module hidden">
 
 <h2>Boys / Kids Department</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search kids" placeholder="🔎 Search in Kids..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 <div class="mens-panel"><h3>Import Confirmed Boys / Kids Variety</h3><button type="button" onclick="importDepartmentCatalog('Boys')">Import Boys Variety + Sizes</button><p id="boysImportMessage"></p></div>
 
 <div class="mens-panel">
@@ -641,6 +650,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 
 <section id="babyModule" class="module hidden">
 <h2>Baby Department</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search baby" placeholder="🔎 Search in Baby..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 <div class="mens-panel"><h3>Baby Product Variety</h3>
 <p>Confirmed Baby products, sizes and purchase rates will be imported here. Opening stock starts at zero.</p>
 <button type="button" id="babyBulkImportBtn" onclick="importDepartmentCatalog('Baby')">Import Confirmed Baby Variety + Sizes</button>
@@ -655,6 +665,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <section id="productsModule" class="module hidden">
 
 <h2>All Products Inventory</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search products" placeholder="🔎 Search in Products..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 
 <div class="mens-panel">
   <h3>Complete Stock Overview — Product + Size + Colour + SKU</h3>
@@ -685,6 +696,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <!-- SALES MODULE -->
 <section id="salesModule" class="module hidden">
   <h2>Sales & Invoices</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search sales" placeholder="🔎 Search in Sales..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 
   <div class="mens-panel">
     <h3>Create New Sale</h3>
@@ -772,6 +784,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <!-- CUSTOMERS MODULE -->
 <section id="customersModule" class="module hidden">
   <h2>Customers Management</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search customers" placeholder="🔎 Search in Customers..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 
   <div class="mens-panel">
     <h3>Add New Customer</h3>
@@ -889,6 +902,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <!-- STANDALONE SUPPLIERS MODULE -->
 <section id="suppliersModule" class="module hidden">
   <h2>Supplier Management</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search suppliers" placeholder="🔎 Search in Suppliers..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
   <div class="mens-panel">
     <h3>Add Supplier</h3>
     <form id="standaloneSupplierForm">
@@ -913,6 +927,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <!-- PURCHASES & SUPPLIERS MODULE -->
 <section id="purchasesModule" class="module hidden">
   <h2>Purchases & Suppliers</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search purchases" placeholder="🔎 Search in Purchases..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 
   <div class="mens-panel">
     <h3>Add New Supplier</h3>
@@ -1000,6 +1015,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <!-- EXPENSES MODULE -->
 <section id="expensesModule" class="module hidden">
   <h2>Expenses & Cash Management</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search expenses" placeholder="🔎 Search in Expenses..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 
   <div class="mens-panel">
     <h3>Add New Expense</h3>
@@ -1069,6 +1085,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <!-- STAFF, ATTENDANCE & SALARY MODULE -->
 <section id="staffModule" class="module hidden">
   <h2>Staff, Attendance & Salary</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search staff" placeholder="🔎 Search in Staff..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 
   <div class="mens-panel">
     <h3>Add New Staff</h3>
@@ -1176,6 +1193,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
 <!-- BUSINESS REPORTS MODULE -->
 <section id="reportsModule" class="module hidden">
   <h2>Business Reports & Analytics</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search reports" placeholder="🔎 Search in Reports..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 
   <div class="mens-panel">
     <h3>Report Period</h3>
@@ -1224,6 +1242,7 @@ Aaj transport ka 500 rupay kharcha hua."></textarea>
  <!-- CASH MANAGEMENT MODULE -->
 <section id="cashModule" class="module hidden">
   <h2>Cash Management</h2>
+<div class="mehka-section-search" style="margin:10px 0 14px"><input type="search" aria-label="Search cash" placeholder="🔎 Search in Cash..." oninput="mehkaSectionSearch(this)" style="width:100%;max-width:620px;padding:12px;border:1px solid #1687ff;border-radius:10px;background:#081321;color:#fff"></div>
 
   <div class="mens-panel">
     <h3>Add Cash Transaction</h3>
@@ -3886,7 +3905,7 @@ async function mehkaAnalyseEntry(){
   else if(/(?:stock.*(?:minus|reduce|kam|subtract)|(?:minus|reduce|kam|subtract).*stock|stock\s+se\s+\d+.*(?:nikal|minus|kam))/i.test(raw)){type='Stock Out';summary='Stock reduction command detect hui. Exact product/variant, quantity aur reason verify karein.';}
  mehkaAiParsed={raw,type,amount,category};
  out.innerHTML='<p><b>Type:</b> '+mensEscape(type)+'</p><p><b>Summary:</b> '+mensEscape(summary)+'</p><p><b>Amount mentioned:</b> '+(amount?'PKR '+amount.toLocaleString():'Not clearly found / not required')+'</p><p><b>Supplier:</b> '+(/noor\s*bhai/i.test(raw)?'Noor Bhai (supplier context only; product name nahi)':'Not specified')+'</p><p><b>Original input:</b> '+mensEscape(raw)+'</p>';
-  document.getElementById('aiUseSaleBtn').style.display='none';document.getElementById('aiSaveExpenseBtn').style.display=type==='Expense'&&amount>0?'inline-block':'none';document.getElementById('aiSupplierPaymentFields').style.display=type==='Supplier Payment'&&amount>0?'block':'none';document.getElementById('aiPurchaseFields').style.display=type==='Purchase'?'block':'none';document.getElementById('aiStockPreview').style.display='none';
+  document.getElementById('aiUseSaleBtn').style.display='none';mehkaAiSetSaveButton(type==='Sale'&&mehkaAiBatchItems.length>0);document.getElementById('aiSaveExpenseBtn').style.display=type==='Expense'&&amount>0?'inline-block':'none';document.getElementById('aiSupplierPaymentFields').style.display=type==='Supplier Payment'&&amount>0?'block':'none';document.getElementById('aiPurchaseFields').style.display=type==='Purchase'?'block':'none';document.getElementById('aiStockPreview').style.display='none';
   if(type==='Purchase')await mehkaPreparePurchaseFields();
   if(type==='Supplier Payment'&&amount>0){const sel=document.getElementById('aiSupplierSelect');const {data:sups,error}=await db.from('suppliers').select('id,name').order('name');if(error)throw error;sel.innerHTML='<option value="">Select exact supplier</option>'+(sups||[]).map(x=>`<option value="${mensEscape(x.id)}">${mensEscape(x.name)}</option>`).join('');const m=(sups||[]).filter(x=>raw.toLowerCase().includes(String(x.name||'').toLowerCase()));if(m.length===1)sel.value=m[0].id;}
   box.style.display='block';document.getElementById('aiPreviewNote').textContent='AI-assisted preview hai. Koi sale abhi database mein save nahi hui. Exact product, variant, quantity aur rate verify karein.';mehkaAiRenderBatch();if(type==='Stock In')await mehkaAiShowStockPreview(1);if(type==='Stock Out')await mehkaAiShowStockPreview(-1);
@@ -3916,6 +3935,75 @@ function showDashboard(){
  showModule('dashboard');
  if(!window.mehkaCatalogSyncStarted){window.mehkaCatalogSyncStarted=true;const status=document.getElementById('catalogSetupStatus');if(status)status.textContent='Syncing confirmed Mens, Boys and Baby catalogues and supplier directory...';
   (async()=>{try{await ensureMehkaSuppliers();await migrateLegacyKidsDepartment();await importDepartmentCatalog('Mens');await importDepartmentCatalog('Boys');await importDepartmentCatalog('Baby');if(status)status.textContent='Confirmed Mens, Boys and Baby catalogues synced. Set retail sale prices and enter opening stock before checkout.';await loadDashboard();}catch(e){if(status)status.textContent='Catalogue sync issue: '+e.message;console.error(e);}})();}
+}
+
+
+/* MEHKA FINAL RELIABILITY LAYER — AI sale save, safe search and clear outcomes */
+function mehkaSectionSearch(input){
+ const root=input.closest('.module'); if(!root)return; const q=String(input.value||'').trim().toLowerCase();
+ root.querySelectorAll('tbody tr').forEach(row=>{const text=(row.innerText||row.textContent||'').toLowerCase();row.style.display=!q||text.includes(q)?'':'none';});
+ root.querySelectorAll('[data-mehka-searchable]').forEach(node=>{const text=(node.innerText||node.textContent||'').toLowerCase();node.style.display=!q||text.includes(q)?'':'none';});
+}
+function mehkaAiSetSaveButton(show,label){const b=document.getElementById('aiCommitSaleBtn');if(b){b.style.display=show?'inline-block':'none';if(label)b.textContent=label;}}
+async function mehkaCommitAiSale(){
+ const status=document.getElementById('aiScanStatus'), note=document.getElementById('aiPreviewNote'), button=document.getElementById('aiCommitSaleBtn');
+ if(!mehkaAiBatchItems?.length){status.textContent='Sale item identify nahi hua. Product ka naam aur quantity likhein.';return;}
+ const staged=[];
+ for(let i=0;i<mehkaAiBatchItems.length;i++){
+  const it=mehkaAiBatchItems[i];
+  const qty=Number(document.getElementById(it.id+'_qty')?.value||it.qty||0);
+  if(!Number.isInteger(qty)||qty<1){status.textContent='Quantity clear nahi. Is item ki quantity enter karein.';return;}
+  if(!it.productExists){
+   const dept=document.getElementById(it.id+'_dept')?.value||it.dept||mehkaAiDeptHint(it.raw)||'Mens';
+   const name=document.getElementById(it.id+'_name')?.value?.trim()||it.name;
+   const size=document.getElementById(it.id+'_size')?.value?.trim()||it.size||'';
+   const color=document.getElementById(it.id+'_color')?.value?.trim()||it.color||'';
+   const costEl=document.getElementById(it.id+'_cost'),priceEl=document.getElementById(it.id+'_price');
+   let cost=Number(costEl?.value),price=Number(priceEl?.value);
+   if(!costEl||!costEl.value){const v=prompt(name+' ki wholesale / purchase cost per piece kitni aayi thi (PKR)?');if(v===null)return;cost=Number(v);}
+   if(!priceEl||!priceEl.value){const inferred=Number(mehkaAiParsed?.amount||0);const v=prompt(name+' ki sale price per piece kitni thi (PKR)?',inferred>0?String(inferred):'');if(v===null)return;price=Number(v);}
+   if(!name||!size||!color||!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<=0){status.textContent='Naye product ke liye naam, size, colour, wholesale cost aur sale price zaroori hain.';return;}
+   staged.push({isNew:true,dept,name,size,color,cost,price,qty});
+   continue;
+  }
+  const choice=document.getElementById(it.id+'_choice')?.value;
+  let p=choice!==undefined&&choice!==''?saleProducts[Number(choice)]:it.selected;
+  if(!p&&it.options?.length===1)p=it.options[0];
+  if(!p){status.textContent=it.name+': exact size/colour variant clear nahi. Preview mein sahi variant select karein.';return;}
+  if(qty>Number(p.stock_qty||0)){status.textContent=p.name+' '+(p.size||'')+' '+(p.color||'')+' ka stock '+p.stock_qty+' hai; '+qty+' pieces sell karne se stock negative hoga. Pehle stock adjust karein.';return;}
+  let saleRate=Number(p.sale_price||0);if(saleRate<=0){const v=prompt(p.name+' '+(p.size||'')+' '+(p.color||'')+' ki sale price per piece (PKR)?');if(v===null)return;saleRate=Number(v);if(!Number.isFinite(saleRate)||saleRate<=0){status.textContent='Sale price valid honi chahiye.';return;}}
+  staged.push({isNew:false,p,qty,price:saleRate});
+ }
+ if(!staged.length)return;
+ const newRows=[];
+ button.disabled=true;button.textContent='Saving sale...';status.textContent='Sale aur stock update ho rahe hain...';
+ try{
+  const {data:auth,error:ae}=await db.auth.getUser();if(ae)throw ae;if(!auth.user)throw new Error('Owner login required.');
+  const items=[];
+  for(const x of staged){
+   if(!x.isNew){items.push({product_id:x.p.id,variant_id:x.p.variant_id||null,quantity:x.qty,unit_price:Number(x.price||x.p.sale_price||0)});continue;}
+   const dupe=mehkaAiAllProducts.find(p=>String(p.department||'').toLowerCase()===x.dept.toLowerCase()&&mehkaAiNorm(p.name)===mehkaAiNorm(x.name));
+   if(dupe)throw new Error('Same department mein '+x.name+' pehle se hai. Dobara product create nahi kiya. Analyse karke existing product select karein.');
+   const pr=await db.from('products').insert({owner_id:auth.user.id,name:x.name,department:x.dept,cost_price:x.cost,sale_price:x.price,stock_qty:0,min_stock:0,active:true}).select('id').single();if(pr.error)throw pr.error;
+   newRows.push({productId:pr.data.id});
+   const sku='MG-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+   const vr=await db.from('product_variants').insert({owner_id:auth.user.id,product_id:pr.data.id,sku,size:x.size,color:x.color,cost_price:x.cost,sale_price:x.price,stock_qty:x.qty,min_stock:0,active:true}).select('id').single();if(vr.error)throw vr.error;
+   newRows[newRows.length-1].variantId=vr.data.id;
+   items.push({product_id:pr.data.id,variant_id:vr.data.id,quantity:x.qty,unit_price:x.price});
+  }
+  const total=items.reduce((a,x)=>a+Number(x.quantity)*Number(x.unit_price),0);
+  const invoice='MG-'+Date.now();
+  const {data:saleId,error:se}=await db.rpc('create_mehka_sale',{p_customer_id:null,p_invoice_no:invoice,p_discount:0,p_paid_amount:total,p_payment_method:'Cash',p_notes:'MEHKA AI auto-entry: '+(mehkaAiParsed?.raw||''),p_items:items});
+  if(se)throw se;
+  status.textContent='Sale save ho gayi. Invoice: '+String(saleId||invoice);note.textContent='Sale database mein save ho gayi aur sold quantity stock se minus ho gayi.';
+  mehkaSpeakReply('Sale save ho gayi aur stock update ho gaya.');
+  await loadSalesModule();await loadAllProducts();await loadDashboard();
+  mehkaAiSetSaveButton(false);
+ }catch(e){
+  status.textContent='Save nahi hui: '+(e?.message||String(e));
+  /* Remove only newly created catalogue rows if sale transaction failed. */
+  for(const r of newRows.reverse())try{if(r.variantId)await db.from('product_variants').delete().eq('id',r.variantId);if(r.productId)await db.from('products').delete().eq('id',r.productId);}catch(_){ }
+ }finally{button.disabled=false;button.textContent='✓ Confirm & Save Sale + Reduce Stock';}
 }
 
 </script>
