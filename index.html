@@ -252,14 +252,14 @@ hr{border:0;border-top:1px solid rgba(22,139,255,.25)}
  </div>
  <div class="mens-panel" style="border:1px solid #1687ff;box-shadow:0 0 18px #1687ff22">
   <h2>MEHKA AI — Smart Business Entry</h2>
-  <p>Roman Urdu / Urdu / English mein bol kar likhein, ya sale, purchase, payment aur expense ki photo upload karein. AI pehle details samjhega; database update se pehle aapki confirmation zaroori hogi.</p>
+  <p>Roman Urdu / Urdu / English mein bol kar likhein, ya register ki photo upload karein. MEHKA pehle ek combined draft banayega, catalogue se matching karega aur sirf unclear zaroori details par confirmation mangega. Aapki approval ke baghair financial record save nahi hoga.</p>
   <label for="aiCommand">Aap kya record karna chahte hain?</label>
   <textarea id="aiCommand" rows="4" style="width:100%;padding:13px;border:1px solid #1687ff;border-radius:10px" placeholder="Misal: Baby ka suit 2500 rupay mein becha.
 Noor Bhai ko 6000 rupay diye.
 Aaj transport ka 500 rupay kharcha hua."></textarea>
   <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
    <button type="button" onclick="mehkaStartVoice()" id="aiVoiceBtn">🎙️ Voice Entry</button>
-   <label for="aiPhoto" style="display:inline-block;background:#17243b;color:white;padding:12px 18px;border-radius:8px;cursor:pointer">📷 Photo / Handwriting OCR</label>
+   <label for="aiPhoto" style="display:inline-block;background:#17243b;color:white;padding:12px 18px;border-radius:8px;cursor:pointer">📷 Register Photo / Handwriting Scan</label>
    <input id="aiPhoto" type="file" accept="image/*" capture="environment" style="display:none" onchange="mehkaScanPhoto(this)">
    <button type="button" onclick="mehkaAnalyseEntry()">Analyse Entry</button><button type="button" onclick="document.getElementById('aiCommand').value='';document.getElementById('aiPreview').style.display='none';document.getElementById('aiBatchPreview').innerHTML='';document.getElementById('aiScanStatus').textContent='';">Clear</button>
   </div>
@@ -3500,13 +3500,65 @@ function mehkaStartVoice(){
 }
 async function mehkaScanPhoto(input){
  const file=input.files?.[0];if(!file)return;
- const status=document.getElementById('aiScanStatus');status.textContent='Photo read ho rahi hai...';
+ const status=document.getElementById('aiScanStatus');
+ const command=document.getElementById('aiCommand');
+ status.textContent='Register ki photo prepare ho rahi hai...';
  try{
-  if(!window.Tesseract){await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('OCR library load nahi hui'));document.head.appendChild(sc);});}
-  const result=await Tesseract.recognize(file,'eng+urd',{logger:m=>{if(m.status)status.textContent='Photo scan: '+m.status+' '+Math.round((m.progress||0)*100)+'%';}});
-  const text=result.data?.text||'';document.getElementById('aiCommand').value=(document.getElementById('aiCommand').value+'\n'+text).trim();
-  status.textContent=text.trim()?'Photo ka text nikal liya. Ab details check karke Analyse Entry dabayein.':'Photo se readable text nahi mila; clear photo bhejein ya details type karein.';
- }catch(e){status.textContent='Photo scan nahi ho saka: '+e.message;}
+  if(!window.Tesseract){
+   await new Promise((resolve,reject)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    sc.onload=resolve;sc.onerror=()=>reject(new Error('OCR library load nahi hui. Internet connection check karein.'));
+    document.head.appendChild(sc);
+   });
+  }
+  // Make a high-resolution, grayscale/contrast copy to help OCR on notebook photos.
+  const img=await new Promise((resolve,reject)=>{
+   const u=URL.createObjectURL(file),im=new Image();
+   im.onload=()=>{URL.revokeObjectURL(u);resolve(im);};
+   im.onerror=()=>{URL.revokeObjectURL(u);reject(new Error('Photo open nahi hui'));};
+   im.src=u;
+  });
+  const scale=Math.min(3,Math.max(1.5,2400/Math.max(img.naturalWidth,img.naturalHeight)));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.round(img.naturalWidth*scale);canvas.height=Math.round(img.naturalHeight*scale);
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+  for(let i=0;i<pixels.data.length;i+=4){
+   const y=(pixels.data[i]*.299+pixels.data[i+1]*.587+pixels.data[i+2]*.114);
+   const v=Math.max(0,Math.min(255,(y-118)*1.42+128));
+   pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=v;
+  }
+  ctx.putImageData(pixels,0,0);
+  const processed=canvas.toDataURL('image/png');
+  status.textContent='Handwriting scan: pehla reading pass...';
+  const passes=[];
+  for(const psm of [6,11]){
+   try{
+    const r=await Tesseract.recognize(processed,'eng+urd',{
+     logger:m=>{if(m.status)status.textContent='Handwriting scan '+(psm===6?'1/2':'2/2')+': '+m.status+' '+Math.round((m.progress||0)*100)+'%';},
+     tessedit_pageseg_mode:psm
+    });
+    passes.push({text:String(r.data?.text||''),confidence:Number(r.data?.confidence||0)});
+   }catch(e){console.warn('OCR pass failed',psm,e);}
+  }
+  passes.sort((a,b)=>b.confidence-a.confidence);
+  const extracted=passes[0]?.text||'';
+  const combined=[...new Set(passes.map(x=>x.text.trim()).filter(Boolean))].join('\n\n--- Alternate OCR reading ---\n\n');
+  if(!extracted.trim()){
+   status.textContent='Handwriting clear nahi parhi gayi. Photo ko seedha, qareeb aur roshni mein lein; ya text edit karke likhein.';
+   return;
+  }
+  command.value=(command.value+'\n'+combined).trim();
+  status.textContent='Photo scan complete. OCR confidence '+Math.round(passes[0].confidence)+'% (handwriting mein ghalti ho sakti hai). Text check/edit karke Analyse Entry dabayein.';
+  const note=document.getElementById('aiPreviewNote');
+  if(note)note.textContent='Photo se nikla hua text draft hai, final record nahi. Names, amounts aur quantities ko ek martaba check karein; unclear cheez ko blank/confirm rakhein.';
+ }catch(e){
+  status.textContent='Photo scan nahi ho saka: '+e.message;
+ }finally{
+  input.value='';
+ }
 }
 function mehkaMoney(text){const m=String(text).replace(/,/g,'').match(/(?:rs\.?|pkr|rupees?|rupay|रुपये|روپے)?\s*(\d{2,7})(?:\s*(?:rs|pkr|rupay|rupees?))?/i);return m?Number(m[1]):null;}
 
@@ -3553,7 +3605,7 @@ async function mehkaAnalyseEntry(){
  if(type==='Purchase')await mehkaPreparePurchaseFields();
  if(type==='Supplier Payment'&&amount){const sel=document.getElementById('aiSupplierSelect');sel.innerHTML='<option value="">Loading suppliers...</option>';const {data:suppliers,error}=await db.from('suppliers').select('id,name').order('name');if(error){sel.innerHTML='<option value="">Supplier list unavailable</option>';summary+=' Supplier list error: '+error.message;}else{const rows=suppliers||[];sel.innerHTML='<option value="">Select exact supplier</option>'+rows.map(x=>'<option value="'+mensEscape(x.id)+'">'+mensEscape(x.name)+'</option>').join('');const matched=rows.filter(x=>t.includes(String(x.name||'').toLowerCase()));if(matched.length===1)sel.value=matched[0].id;}}
  box.style.display='block';
- document.getElementById('aiPreviewNote').textContent='Yeh proposed reading hai, confirmed database entry nahi. Product/variant aur amount verify karein.';
+ document.getElementById('aiPreviewNote').textContent='Yeh aik combined draft hai, final record nahi. Sirf highlighted unclear details check karein; approval ke baghair save nahi hoga.';
 }
 async function mehkaUseSalePreview(){
  if(!mehkaAiParsed?.product){alert('Exact product match nahi mila. Sale module mein manually select karein.');return;}
