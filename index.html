@@ -5,7 +5,93 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MEHKA Garments Management</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+/* MEHKA AI SIMPLE REVIEW FLOW — one editable summary, one save action. */
+function mehkaAiSimpleNumbers(raw){
+ const s=String(raw||'').replace(/,/g,'');
+ const re=/(\d{1,7}(?:\.\d{1,2})?)/g;let m,nums=[];
+ while((m=re.exec(s)))nums.push({value:Number(m[1]),pos:m.index});
+ const costAt=s.search(/wholesale|purchase\s*(?:cost|rate|price)?|cost\s*(?:price|rate)?|kharid|khareed|آئی\s*ہوئی|خرید/i);
+ let sale=0,cost=0;
+ if(costAt>=0){const before=nums.filter(x=>x.pos<costAt),after=nums.filter(x=>x.pos>=costAt);sale=before.length?before[before.length-1].value:0;cost=after.length?after[0].value:0;}
+ else {sale=nums.length?nums[0].value:0;cost=nums.length>1?nums[1].value:0;}
+ const qtyMatch=s.match(/\b(\d{1,3})\s*(?:pcs?|pieces?|adad|عدد)\b/i);
+ return {sale,cost,qty:qtyMatch?Number(qtyMatch[1]):1};
+}
+function mehkaAiSimpleSupplier(raw){
+ const m=String(raw||'').match(/\b([A-Za-z]+\s+Bh[aā]i)\b/i);
+ if(!m)return '';
+ const n=m[1].trim();return /^(aaj|today|mens|men|ladies|baby|baba|cotton|jacket|coat|sale|wholesale)$/i.test(n)?'':n;
+}
+function mehkaAiSimpleProductName(raw){
+ let x=String(raw||'').replace(/\bnoor\s*bhai\b/ig,' ');
+ x=x.replace(/\b(?:aaj|today|maine|humne|mens?|ladies|women|girls?|boys?|baba|baby|ki|ka|ke|ko|par|mein|me|se|bechi|becha|beche|bech|di|dia|diya|sale|sold|sell|wholesale|purchase|cost|rate|price|rupay|rupees?|pkr|rs|aayi|ayi|hui|hai|tha|thi|aur|and|pieces?|pcs?|adad)\b/ig,' ');
+ x=x.replace(/\d+(?:\.\d+)?/g,' ').replace(/[^a-z\u0600-\u06ff]+/gi,' ').replace(/\s+/g,' ').trim();
+ return x;
+}
+function mehkaAiSimpleProduct(raw,dept){
+ const name=mehkaAiSimpleProductName(raw),tokens=mehkaAiNorm(name).split(' ').filter(w=>w.length>1);
+ const candidates=(mehkaAiAllProducts||[]).filter(p=>{
+  if(dept&&String(p.department||'').toLowerCase()!==dept.toLowerCase())return false;
+  const pn=mehkaAiNorm(p.name).split(' ');return tokens.length>0&&tokens.every(t=>pn.includes(t));
+ }).sort((a,b)=>mehkaAiNorm(b.name).length-mehkaAiNorm(a.name).length);
+ return {name,candidates};
+}
+function mehkaAiRenderBatch(){
+ const host=document.getElementById('aiBatchPreview');if(!host)return;
+ if(!mehkaAiBatchItems.length){host.style.display='none';host.innerHTML='';return;}
+ const it=mehkaAiBatchItems[0],opts=(it.options||[]).map(v=>`<option value="${saleProducts.indexOf(v)}">${mensEscape(v.name)} — ${mensEscape(v.size||'No size')} / ${mensEscape(v.color||'No colour')} — Stock ${Number(v.stock_qty||0)}</option>`).join('');
+ host.style.display='block';
+ host.innerHTML=`<div class="mens-panel" style="padding:12px;border:1px solid #1687ff"><h4>Review — sirf ghalat detail edit karein</h4><label>Department</label><select id="aiSimpleDept"><option>Mens</option><option>Ladies</option><option>Boys</option><option>Baby</option></select><label>Product</label><input id="aiSimpleName" value="${mensEscape(it.name||'')}" style="width:100%;padding:9px"><label>Supplier</label><input id="aiSimpleSupplier" value="${mensEscape(it.supplier||'')}" style="width:100%;padding:9px"><div id="aiSimpleVariantWrap" ${it.options?.length>1?'':'style="display:none"'}><label>Variant (size / colour)</label><select id="aiSimpleVariant" style="width:100%;padding:9px"><option value="">Select exact variant</option>${opts}</select></div><label>Quantity sold</label><input id="aiSimpleQty" type="number" min="1" step="1" value="${it.qty||1}" style="width:100%;padding:9px"><label>Sale price per piece (PKR)</label><input id="aiSimpleSale" type="number" min="1" value="${it.sale||''}" style="width:100%;padding:9px"><label>Wholesale cost per piece (PKR)</label><input id="aiSimpleCost" type="number" min="0" value="${it.cost||''}" style="width:100%;padding:9px"><p id="aiSimpleTotal" style="font-weight:bold">Total: PKR 0 · Expected profit: PKR 0</p><p>Save se pehle yeh summary check karein. Save par sale, stock aur profit record honge.</p></div>`;
+ const dept=document.getElementById('aiSimpleDept');if(dept)dept.value=it.dept||'Mens';
+ const variant=document.getElementById('aiSimpleVariant');if(variant&&it.selected)variant.value=String(saleProducts.indexOf(it.selected));
+ const update=()=>{const q=Number(document.getElementById('aiSimpleQty')?.value||0),sp=Number(document.getElementById('aiSimpleSale')?.value||0),cp=Number(document.getElementById('aiSimpleCost')?.value||0);const el=document.getElementById('aiSimpleTotal');if(el)el.textContent=`Total: PKR ${(q*sp).toLocaleString()} · Expected profit: PKR ${(q*(sp-cp)).toLocaleString()}`;};
+ ['aiSimpleQty','aiSimpleSale','aiSimpleCost'].forEach(id=>document.getElementById(id)?.addEventListener('input',update));update();
+}
+async function mehkaAnalyseEntry(){
+ const raw=document.getElementById('aiCommand').value.trim(),box=document.getElementById('aiPreview'),out=document.getElementById('aiPreviewDetails');if(!raw){alert('Command likhein ya bol kar dein.');return;}
+ const t=raw.toLowerCase(),nums=mehkaAiSimpleNumbers(raw),dept=mehkaAiDeptHint(raw)||'Mens';
+ try{await mehkaAiLoadCatalog();}catch(e){document.getElementById('aiScanStatus').textContent='Catalogue load nahi hua: '+e.message;return;}
+ const isExpense=/(?:kharcha|expense|spent|chai\s*(?:ka|ki)?\s*kharcha|چائے\s*کا\s*خرچہ|خرچہ)/i.test(raw)&&!/(?:bech|bik|sale|sold|sell)/i.test(raw);
+ if(isExpense){const amount=nums.sale;mehkaAiParsed={raw,type:'Expense',amount,category:/chai|tea|چائے/i.test(raw)?'Food':'Other'};out.innerHTML=`<b>Expense</b><p>${mensEscape(raw)}</p><label>Amount (PKR)</label><input id="aiSimpleExpenseAmount" type="number" min="1" value="${amount||''}" style="width:100%;padding:9px">`;document.getElementById('aiSaveExpenseBtn').style.display='inline-block';mehkaAiSetSaveButton(false);document.getElementById('aiSupplierPaymentFields').style.display='none';document.getElementById('aiPurchaseFields').style.display='none';document.getElementById('aiBatchPreview').style.display='none';box.style.display='block';document.getElementById('aiPreviewNote').textContent='Amount check karein aur Confirm & Save Expense dabayein.';return;}
+ const saleIntent=/(?:bech|bik|sale|sold|sell|فروخت|بیچ)/i.test(raw);
+ if(!saleIntent){mehkaAiParsed={raw,type:'Needs review',amount:nums.sale,category:'Other'};out.innerHTML='<b>Transaction clear nahi hui.</b><p>Sale ya expense ka lafz command mein hona chahiye.</p>';mehkaAiSetSaveButton(false);document.getElementById('aiSaveExpenseBtn').style.display='none';box.style.display='block';return;}
+ const found=mehkaAiSimpleProduct(raw,dept),supplier=mehkaAiSimpleSupplier(raw),products=found.candidates;
+ let options=[];if(products.length){const ids=new Set(products.map(p=>String(p.id)));options=saleProducts.filter(v=>ids.has(String(v.id)));}
+ const selected=options.length===1?options[0]:null;
+ const item={id:'aiSimple',raw,name:products[0]?.name||found.name,dept,supplier,qty:nums.qty,sale:nums.sale,cost:nums.cost,productExists:products.length>0,product:products[0]||null,options,selected};
+ mehkaAiBatchItems=[item];mehkaAiParsed={raw,type:'Sale',amount:nums.sale,cost:nums.cost,category:'Sale',supplier};
+ out.innerHTML=`<b>Sale draft ready</b><p>Product: ${mensEscape(item.name||'Not found')}</p><p>Supplier: ${mensEscape(supplier||'Not mentioned')}</p><p>Sale: PKR ${nums.sale||'Not found'} · Wholesale: PKR ${nums.cost||'Not found'} · Quantity: ${nums.qty}</p>`;
+ document.getElementById('aiSaveExpenseBtn').style.display='none';document.getElementById('aiSupplierPaymentFields').style.display='none';document.getElementById('aiPurchaseFields').style.display='none';box.style.display='block';document.getElementById('aiPreviewNote').textContent='Details neeche check/edit karein. Ek hi Save button se sale record hogi.';
+ mehkaAiRenderBatch();mehkaAiSetSaveButton(true,'✓ Save Sale');const b=document.getElementById('aiCommitSaleBtn');if(b)b.disabled=false;
+}
+async function mehkaSaveExpensePreview(){
+ const amount=Number(document.getElementById('aiSimpleExpenseAmount')?.value||mehkaAiParsed?.amount||0);if(!Number.isFinite(amount)||amount<=0){alert('Amount sahi enter karein.');return;}
+ mehkaAiParsed.amount=amount;const status=document.getElementById('aiScanStatus'),btn=document.getElementById('aiSaveExpenseBtn');btn.disabled=true;
+ try{const {data,error}=await db.auth.getUser();if(error)throw error;if(!data.user)throw new Error('Owner login karein.');const category=mehkaAiParsed.category||'Other';const r=await db.from('expenses').insert({owner_id:data.user.id,title:mehkaAiParsed.raw.slice(0,120),category,amount,expense_date:mehkaLocalDate(new Date()),notes:'MEHKA AI Smart Entry | '+mehkaAiParsed.raw});if(r.error)throw r.error;status.textContent='Expense saved: PKR '+amount.toLocaleString();await loadExpenses();}catch(e){status.textContent='Expense save nahi hua: '+e.message;}finally{btn.disabled=false;}
+}
+async function mehkaCommitAiSale(){
+ const it=mehkaAiBatchItems?.[0];if(!it){alert('Sale item identify nahi hua.');return;}
+ const val=id=>document.getElementById(id)?.value?.trim()||'';const dept=val('aiSimpleDept')||'Mens',name=val('aiSimpleName'),supplierName=val('aiSimpleSupplier'),qty=Number(val('aiSimpleQty')),sale=Number(val('aiSimpleSale')),cost=Number(val('aiSimpleCost'));
+ if(!name||!Number.isInteger(qty)||qty<1||sale<=0||cost<=0||!Number.isFinite(cost)){alert('Product, quantity, sale price aur wholesale cost check karein.');return;}
+ let product=it.product,variant=it.selected;const vSel=val('aiSimpleVariant');if(vSel!=='')variant=saleProducts[Number(vSel)];
+ if(it.options?.length>1&&!variant){alert('Exact size/colour variant select karein.');return;}
+ const total=qty*sale,profit=qty*(sale-cost);
+ const btn=document.getElementById('aiCommitSaleBtn'),status=document.getElementById('aiScanStatus');btn.disabled=true;status.textContent='Sale save ho rahi hai...';let newProductId=null,newVariantId=null;
+ try{const {data:auth,error:ae}=await db.auth.getUser();if(ae)throw ae;if(!auth.user)throw new Error('Owner login required.');
+  if(product&&it.options?.length>0&&!variant)throw new Error('Exact size/colour variant select karein.');
+  if(product&&variant&&qty>Number(variant.stock_qty||0))throw new Error('Selected variant ka available stock '+Number(variant.stock_qty||0)+' hai.');
+  if(product&&!variant&&Number(product.stock_qty||0)<qty)throw new Error('Available product stock '+Number(product.stock_qty||0)+' hai.');
+  let supplierId=null;if(supplierName){const sr=await db.from('suppliers').select('id,name').eq('owner_id',auth.user.id);if(sr.error)throw sr.error;const existing=(sr.data||[]).find(x=>String(x.name).trim().toLowerCase()===supplierName.toLowerCase());if(existing)supplierId=existing.id;else{const ins=await db.from('suppliers').insert({owner_id:auth.user.id,name:supplierName,notes:'Added from MEHKA AI sale entry'}).select('id').single();if(ins.error)throw ins.error;supplierId=ins.data.id;}}
+  if(!product){const ins=await db.from('products').insert({owner_id:auth.user.id,name,department:dept,supplier_id:supplierId,cost_price:cost,sale_price:sale,stock_qty:0,min_stock:0,active:true}).select('id').single();if(ins.error)throw ins.error;newProductId=ins.data.id;const sku='MG-'+Date.now().toString(36).toUpperCase();const vr=await db.from('product_variants').insert({owner_id:auth.user.id,product_id:newProductId,sku,size:it.size||null,color:it.color||null,cost_price:cost,sale_price:sale,stock_qty:qty,min_stock:0,active:true}).select('id').single();if(vr.error)throw vr.error;newVariantId=vr.data.id;product={id:newProductId,name,department:dept};variant={id:newVariantId,variant_id:newVariantId,stock_qty:qty,cost_price:cost,sale_price:sale};}
+  else if(variant){if(variant.variant_id){const upd=await db.from('product_variants').update({cost_price:cost,sale_price:sale}).eq('id',variant.variant_id).eq('owner_id',auth.user.id);if(upd.error)throw upd.error;}const pu=await db.from('products').update({supplier_id:supplierId,cost_price:cost,sale_price:sale}).eq('id',product.id).eq('owner_id',auth.user.id);if(pu.error)throw pu.error;}
+  else {const pu=await db.from('products').update({supplier_id:supplierId,cost_price:cost,sale_price:sale}).eq('id',product.id).eq('owner_id',auth.user.id);if(pu.error)throw pu.error;}
+  const item={product_id:product.id,variant_id:variant?.variant_id||null,quantity:qty,unit_price:sale};const invoice='MG-'+Date.now();const {data:saleId,error:se}=await db.rpc('create_mehka_sale',{p_customer_id:null,p_invoice_no:invoice,p_discount:0,p_paid_amount:total,p_payment_method:'Cash',p_notes:'MEHKA AI: '+it.raw,p_items:[item]});if(se)throw se;
+  status.textContent='Sale saved. Invoice '+String(saleId||invoice)+' · Total PKR '+total.toLocaleString()+' · Expected profit PKR '+profit.toLocaleString();document.getElementById('aiPreviewNote').textContent='Sale saved; stock and profit updated.';mehkaAiSetSaveButton(false);await loadSalesModule();await loadAllProducts();await loadDashboard();
+ }catch(e){status.textContent='Sale save nahi hui: '+e.message;if(newVariantId)await db.from('product_variants').delete().eq('id',newVariantId);if(newProductId)await db.from('products').delete().eq('id',newProductId);}finally{btn.disabled=false;}
+}
+
+</script>
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 
 <style>
@@ -3855,7 +3941,7 @@ function mehkaAiRenderBatch(){
   const opts=it.options.map(v=>{const ix=saleProducts.indexOf(v);return `<option value="${ix}" ${it.selected===v?'selected':''}>${mensEscape(v.name)} | ${mensEscape(v.size||'No size')} | ${mensEscape(v.color||'No colour')} | Stock ${Number(v.stock_qty||0)} | PKR ${Number(v.sale_price||0).toLocaleString()}</option>`;}).join('');
   const state=!it.qty?'Quantity clear nahi; enter karein.':!it.productExists?'Catalogue mein nahi mila — new product draft complete karein.':it.missingVariant?'Product mila, lekin stock available nahi. Purchase/stock-in karein.':!it.options.length?'Sale ke liye stock wala variant nahi mila.':'Catalogue match mila; exact variant select karein.';
   const draft=!it.productExists?`<div style="border:1px dashed #1687ff;padding:10px;margin-top:8px;border-radius:8px"><b>New product details</b><label>Department</label><select id="${it.id}_dept"><option value="Mens" ${it.dept==='Mens'?'selected':''}>Mens</option><option value="Boys" ${it.dept==='Boys'?'selected':''}>Boys / Baba</option><option value="Baby" ${it.dept==='Baby'?'selected':''}>Baby</option><option value="Ladies" ${it.dept==='Ladies'?'selected':''}>Ladies</option></select><label>Product name</label><input id="${it.id}_name" value="${mensEscape(it.name)}"><label>Size</label><input id="${it.id}_size" value="${mensEscape(it.size||'')}" placeholder="Required"><label>Colour</label><input id="${it.id}_color" value="${mensEscape(it.color||'')}" placeholder="Required"><label>Purchase cost per piece (PKR)</label><input id="${it.id}_cost" type="number" min="0" step="0.01"><label>Sale price per piece (PKR)</label><input id="${it.id}_price" type="number" min="0" step="0.01"><label>Physical stock before this sale</label><input id="${it.id}_stock" type="number" min="${it.qty||1}" step="1" value="${it.qty||1}"><button type="button" onclick="mehkaAiCreateNewProduct(${i})">Create Product + Add to Sale Bill</button><small>Opening stock mein sale se pehle shop ka actual stock likhein. Sale save hone par sold quantity minus hogi.</small></div>`:'';
-  return `<div class="mens-panel" style="margin:10px 0;padding:12px;border:1px solid #1687ff"><b>${i+1}. ${mensEscape(it.name||it.raw)}</b><p>${mensEscape(state)}</p><label>Quantity sold</label><input id="${it.id}_qty" type="number" min="1" step="1" value="${it.qty||''}" style="width:100%;padding:9px;margin:5px 0">${it.productExists?`<label>Exact product / variant</label><select id="${it.id}_choice" style="width:100%;padding:9px;margin:5px 0"><option value="">Select exact variant</option>${opts}</select>`:draft}</div>`;
+  return `<div class="mens-panel" style="margin:10px 0;padding:12px;border:1px solid #1687ff"><b>${i+1}. ${mensEscape(it.name||it.raw)}</b><p>${mensEscape(state)}</p><label>Quantity sold</label><input id="${it.id}_qty" type="number" min="1" step="1" value="${it.qty||''}" style="width:100%;padding:9px;margin:5px 0"><label>Actual sale price per piece (PKR) — verify before saving</label><input id="${it.id}_saleprice" type="number" min="1" step="0.01" value="${it.selected&&Number(it.selected.sale_price)>0?Number(it.selected.sale_price):''}" placeholder="Enter actual per-piece sale price" style="width:100%;padding:9px;margin:5px 0">${it.productExists?`<label>Exact product / variant</label><select id="${it.id}_choice" style="width:100%;padding:9px;margin:5px 0"><option value="">Select exact variant</option>${opts}</select>`:draft}</div>`;
  }).join('')+`<button type="button" onclick="mehkaApplyAiSaleBatch()" style="margin-top:8px">Add Verified Existing Items to Sale Bill</button>`;
  mehkaAiBatchItems.forEach(it=>{const sel=document.getElementById(it.id+'_choice');if(sel&&it.selected)sel.value=String(saleProducts.indexOf(it.selected));});
 }
@@ -3894,11 +3980,11 @@ async function mehkaApplyAiSaleBatch(){
 }
 async function mehkaAnalyseEntry(){
  const raw=document.getElementById('aiCommand').value.trim(),box=document.getElementById('aiPreview'),out=document.getElementById('aiPreviewDetails');if(!raw){alert('Pehle command likhein, bol kar dein ya photo scan karein.');return;}
- const t=raw.toLowerCase(),amount=mehkaMoney(raw);let type='Needs review',summary='Command samajh aa gayi; transaction type confirm nahi hua.',category='Other';mehkaAiBatchItems=[];
+ const t=raw.toLowerCase(),amount=mehkaMoney(raw);let type='Needs review',summary='Command samajh aa gayi; transaction type confirm nahi hua.',category='Other';mehkaAiBatchItems=[];mehkaAiSetSaveButton(false);document.getElementById('aiUseSaleBtn').style.display='none';
  try{
   await mehkaAiLoadCatalog();
   /* Sales take priority over words such as chai: 'chai wale ko bechi' is a sale. */
-  if(/(?:becha|bechi|beche|bech\s*(?:di|dia|diye)|bechay|bik\s*(?:gaya|gayi|gaye)|sale(?:\s*(?:kar\s*(?:di|dia)|hui|ho\s*gayi|ki))?|sold|sell(?:\s*(?:ki|kar\s*(?:di|dia)))?|बेचा|बेची|बेचे|बेच\s*(?:दिया|दी|दिए)|बिक\s*(?:गया|गई|गए)|بیچا|بیچی|بیچے|بیچ\s*(?:دیا|دی|دیے)|بک\s*(?:گیا|گئی|گئے)|فروخت(?:\s*(?:کی|ہوئی))?)/i.test(raw) || (/(?:noor\s*bhai|noor bhai)/i.test(raw) && /(?:jacket|coat|jeans|shirt|suit|trouser|pant|hoodie|sweater|cotton|کپڑے|جیکٹ|کوٹ|جینز)/i.test(raw) && /\d{2,7}/.test(raw) && !/(?:payment|paid|diye|bheje|jama|ادا|ادائیگی)/i.test(raw))){type='Sale';summary='Sale detect hui. Product, quantity, rate aur exact variant verify karein.';mehkaAiBatchItems=mehkaAiBuildItems(raw);if(!mehkaAiBatchItems.length){const generic=mehkaAiGenericCategoryMatches(raw);if(generic.length){const term=generic[0].department==='Mens'?'mens jacket':generic[0].department==='Boys'?'baba suit':generic[0].department==='Baby'?'baby suit':'ladies suit';const pos=mehkaAiNorm(raw).indexOf(term);const qty=mehkaAiQtyNear(raw,pos,term.length);const options=saleProducts.filter(v=>generic.some(p=>String(p.id)===String(v.id)));mehkaAiBatchItems=[{id:'aiitem0',raw:term,name:term,dept:generic[0].department,qty,productExists:true,product:generic[0],variants:mehkaAiAllVariants.filter(v=>generic.some(p=>String(p.id)===String(v.product_id))),options,selected:options.length===1?options[0]:null}];}else {const clean=mehkaAiCleanNewName(raw)||'New sale item';mehkaAiBatchItems=[{id:'aiitem0',raw,name:clean,dept:mehkaAiDeptHint(raw)||'Mens',qty:1,productExists:false,product:null,variants:[],options:[],selected:null,...mehkaAiSizeColour(raw)}];summary='Sale detect hui. Item draft banaya hai; quantity, size, colour aur rates verify karein.';}}
+  if(/(?:bech\w*|bik\w*|sale\s*(?:kar\s*(?:di|dia)|hui|ho\s*gayi|ki|likh|entry)|sold|sell\w*|farokht\w*|ticket\s*(?:bana|nikal|bhej)|bill\s*(?:bana|nikal|bhej)|बेच\w*|बिक\w*|فروخت\w*|بیچ\w*|بک\w*)/i.test(raw) || (/(?:noor\s*bhai)/i.test(raw) && /(?:jacket|coat|coating|jeans|shirt|suit|trouser|pant|hoodie|sweater|cotton|کپڑے|جیکٹ|کوٹ|جینز)/i.test(raw) && /\d{2,7}/.test(raw) && !/(?:payment|paid|bheje|jama|ادا|ادائیگی)/i.test(raw)) || (/(?:mens?|ladies|women|girls?|boys?|baba|baby|cotton|jacket|coat|coating|jeans|shirt|suit|trouser|pant|hoodie|sweater|کپڑے|جیکٹ|کوٹ|جینز)/i.test(raw) && /(?:ticket|bill|entry)\s*(?:bana|nikal|bhej|kar)|(?:bhej\s*(?:di|dia)|nikal\s*(?:di|dia))/i.test(raw))){type='Sale';summary='Sale detect hui. Product, quantity, rate aur exact variant verify karein.';mehkaAiBatchItems=mehkaAiBuildItems(raw);if(!mehkaAiBatchItems.length){const generic=mehkaAiGenericCategoryMatches(raw);if(generic.length){const term=generic[0].department==='Mens'?'mens jacket':generic[0].department==='Boys'?'baba suit':generic[0].department==='Baby'?'baby suit':'ladies suit';const pos=mehkaAiNorm(raw).indexOf(term);const qty=mehkaAiQtyNear(raw,pos,term.length);const options=saleProducts.filter(v=>generic.some(p=>String(p.id)===String(v.id)));mehkaAiBatchItems=[{id:'aiitem0',raw:term,name:term,dept:generic[0].department,qty,productExists:true,product:generic[0],variants:mehkaAiAllVariants.filter(v=>generic.some(p=>String(p.id)===String(v.product_id))),options,selected:options.length===1?options[0]:null}];}else {const clean=mehkaAiCleanNewName(raw)||'New sale item';mehkaAiBatchItems=[{id:'aiitem0',raw,name:clean,dept:mehkaAiDeptHint(raw)||'Mens',qty:1,productExists:false,product:null,variants:[],options:[],selected:null,...mehkaAiSizeColour(raw)}];summary='Sale detect hui. Item draft banaya hai; quantity, size, colour aur rates verify karein.';}}
   }
   else if(/(?:supplier payment|supplier ko|party ko payment|payment.*supplier|supplier.*(?:diye|bheje|paid)|party.*(?:payment|diye|bheje|paid))/i.test(raw)){type='Supplier Payment';summary='Payment detect hui. Supplier/party aur amount verify karein.';}
   else if(/(?:expense|kharcha|خرچہ|bijli|rent|kiraya|transport|petrol|fuel|chai ka kharcha|chai pi|چائے کا خرچہ)/i.test(raw)){type='Expense';summary='Expense detect hua. Amount aur category verify karein.';if(/transport|fuel|petrol|rickshaw/i.test(t))category='Transport';else if(/bijli|electric/i.test(t))category='Utilities';else if(/rent|kiraya/i.test(t))category='Rent';else if(/chai|چائے|food|khana/i.test(t))category='Food';}
@@ -3973,10 +4059,13 @@ async function mehkaCommitAiSale(){
   if(!p&&it.options?.length===1)p=it.options[0];
   if(!p){status.textContent=it.name+': exact size/colour variant clear nahi. Preview mein sahi variant select karein.';return;}
   if(qty>Number(p.stock_qty||0)){status.textContent=p.name+' '+(p.size||'')+' '+(p.color||'')+' ka stock '+p.stock_qty+' hai; '+qty+' pieces sell karne se stock negative hoga. Pehle stock adjust karein.';return;}
-  let saleRate=Number(p.sale_price||0);if(saleRate<=0){const v=prompt(p.name+' '+(p.size||'')+' '+(p.color||'')+' ki sale price per piece (PKR)?');if(v===null)return;saleRate=Number(v);if(!Number.isFinite(saleRate)||saleRate<=0){status.textContent='Sale price valid honi chahiye.';return;}}
+  const priceEl=document.getElementById(it.id+'_saleprice');const saleRate=Number(priceEl?.value||0);if(!Number.isFinite(saleRate)||saleRate<=0){status.textContent=it.name+': actual sale price per piece enter karein. Rate verify kiye baghair sale save nahi hogi.';priceEl?.focus();return;}
   staged.push({isNew:false,p,qty,price:saleRate});
  }
  if(!staged.length)return;
+ const review=staged.map(x=>x.isNew?`${x.name} (${x.size}/${x.color}) — ${x.qty} × PKR ${Number(x.price).toLocaleString()} = PKR ${(x.qty*x.price).toLocaleString()}`:`${x.p.name} (${x.p.size||'No size'}/${x.p.color||'No colour'}) — ${x.qty} × PKR ${Number(x.price).toLocaleString()} = PKR ${(x.qty*x.price).toLocaleString()}`).join('\n');
+ const reviewedTotal=staged.reduce((sum,x)=>sum+x.qty*x.price,0);
+ if(!confirm('FINAL SALE REVIEW\n\n'+review+'\n\nTOTAL: PKR '+reviewedTotal.toLocaleString()+'\n\nKya quantity aur rates bilkul sahi hain? Confirm karne par sale save hogi aur stock kam hoga.'))return;
  const newRows=[];
  button.disabled=true;button.textContent='Saving sale...';status.textContent='Sale aur stock update ho rahe hain...';
  try{
